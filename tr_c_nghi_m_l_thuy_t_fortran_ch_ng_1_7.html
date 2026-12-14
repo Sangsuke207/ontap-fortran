@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc nghiệm Lý thuyết Fortran (Chương 1 – 7)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for navigator */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm">
+          F90
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            Trắc nghiệm Lý thuyết Fortran
+          </h1>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">
+            Giáo trình Lập trình và Tính toán Số với Fortran (210 câu • Chương 1 – 7)
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-home" onclick="confirmReturnSetup()" class="hidden px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+          Thiết lập lại
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1. SETUP SCREEN ==================== -->
+    <section id="screen-setup" class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-7 sm:px-8 text-white">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-3">
+            Ngân hàng 210 câu hỏi lý thuyết cơ bản
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Ôn tập &amp; Thi thử Fortran (Chương 1 – 7)
+          </h2>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base leading-relaxed">
+            Mỗi chương gồm 30 câu hỏi mức độ biết &amp; hiểu bám sát giáo trình, tối ưu tốc độ tối thiểu 1 phút/câu.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Scope Selection: Multi-chapter checkboxes -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-sm font-semibold text-slate-800">
+                1. Chọn phạm vi kiến thức (<span id="setup-selected-total" class="text-indigo-600 font-bold">210</span> câu khả dụng)
+              </span>
+              <div class="flex items-center gap-2 text-xs">
+                <button type="button" onclick="toggleAllChapters(true)" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">
+                  Chọn tất cả
+                </button>
+                <button type="button" onclick="toggleAllChapters(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition">
+                  Bỏ chọn
+                </button>
+              </div>
+            </div>
+            <div id="chapter-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+            <p id="scope-error" class="hidden text-xs text-rose-600 font-medium mt-2">
+              Vui lòng chọn ít nhất 1 chương để bắt đầu.
+            </p>
+          </div>
+
+          <!-- Question Count & Shuffle -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="select-count" class="block text-sm font-semibold text-slate-800 mb-2">
+                2. Số lượng câu hỏi
+              </label>
+              <select id="select-count" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                <option value="all">Toàn bộ phạm vi đã chọn</option>
+                <option value="30">Đề ngẫu nhiên 30 câu (30 phút)</option>
+                <option value="50">Đề ngẫu nhiên 50 câu (50 phút)</option>
+                <option value="70">Đề ngẫu nhiên 70 câu (70 phút)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col justify-end">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 h-[46px]">
+                <span class="text-sm font-semibold text-slate-800">Xáo trộn câu hỏi &amp; đáp án</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-shuffle" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Selection -->
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">
+              3. Chọn chế độ làm bài
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="relative flex items-start gap-3 p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 cursor-pointer transition hover:bg-indigo-50" id="card-mode-practice">
+                <input type="radio" name="quiz-mode" value="practice" checked class="mt-1 h-4 w-4 text-indigo-600 focus:ring-indigo-500" onchange="updateModeCards()" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Ôn tập (Giải thích ngay)</div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Chọn đáp án là hiển thị ngay đúng/sai và khung giải thích chi tiết. Không giới hạn thời gian.
+                  </p>
+                </div>
+              </label>
+
+              <label class="relative flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-slate-300" id="card-mode-exam">
+                <input type="radio" name="quiz-mode" value="exam" class="mt-1 h-4 w-4 text-indigo-600 focus:ring-indigo-500" onchange="updateModeCards()" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Thi thử (1 phút/câu)</div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Đồng hồ đếm ngược 60 giây/câu. Chấm điểm thang 10, thống kê theo từng chương và xem lại chi tiết sau khi nộp.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Keyboard Shortcuts Hint -->
+          <div class="text-xs text-slate-500 bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span class="font-semibold text-blue-800">Phím tắt hỗ trợ:</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">D</kbd> hoặc <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">4</kbd> chọn đáp án</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">→</kbd> chuyển câu</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-mono">F</kbd> gắn cờ xem lại</span>
+          </div>
+
+          <!-- Start Button -->
+          <button onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+            <span>Bắt đầu làm bài</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QUIZ SCREEN ==================== -->
+    <section id="screen-quiz" class="hidden">
+      <!-- Top Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="badge-mode" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+              Ôn tập
+            </span>
+            <span id="badge-chapter" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              Chương 1
+            </span>
+            <span id="text-progress" class="text-sm font-bold text-slate-800">
+              Câu 1 / 210
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Timer (Exam Mode) -->
+            <div id="timer-box" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-sm">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span id="timer-display">30:00</span>
+            </div>
+
+            <button id="btn-submit-quiz" onclick="requestSubmitQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Nộp bài
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-3.5 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Navigator Toggle -->
+      <div class="lg:hidden mb-4">
+        <button onclick="toggleMobileNav()" class="w-full flex items-center justify-between px-4 py-3 bg-white border border-slate-200 rounded-xl shadow-sm text-sm font-semibold text-slate-700">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            Bảng điều hướng (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">210</span>)
+          </span>
+          <svg id="mobile-nav-chevron" class="w-4 h-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobile-nav-panel" class="hidden mt-2 bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap gap-1.5 text-xs" id="mobile-nav-filters"></div>
+          <div id="mobile-nav-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5 max-h-56 overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Question Card + Desktop Navigator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Question Column -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="q-chapter-full" class="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                Chương 1: Chương trình Fortran đầu tiên
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="q-original-num" class="text-xs font-medium text-slate-400">
+                  #1
+                </span>
+                <button id="btn-flag" type="button" onclick="toggleFlagCurrent()" title="Gắn cờ xem lại (Phím F)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                  <span id="btn-flag-text">Gắn cờ</span>
+                </button>
+              </div>
+            </div>
+
+            <h2 id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+              <!-- Question text -->
+            </h2>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3">
+              <!-- Options A, B, C, D -->
+            </div>
+
+            <!-- Explanation Box (Practice mode) -->
+            <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-xl bg-blue-50 border border-blue-200 text-slate-800">
+              <div class="flex items-center gap-2 font-bold text-blue-900 text-sm mb-1.5">
+                <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Giải thích chi tiết</span>
+              </div>
+              <p id="explanation-text" class="text-sm leading-relaxed text-slate-700"></p>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center justify-between gap-3">
+            <button id="btn-prev" onclick="prevQuestion()" class="px-4 sm:px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Câu trước</span>
+            </button>
+
+            <button id="btn-next" onclick="nextQuestion()" class="px-4 sm:px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+              <span>Câu tiếp theo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Navigator Sidebar -->
+        <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sticky top-20">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-800">Danh sách câu hỏi</h3>
+            <span class="text-xs font-semibold text-slate-500">
+              <span id="desktop-answered-count">0</span>/<span id="desktop-total-count">210</span> đã làm
+            </span>
+          </div>
+
+          <!-- Status Filter Buttons -->
+          <div id="desktop-nav-filters" class="flex flex-wrap gap-1.5 mb-3 text-[11px]"></div>
+
+          <div id="desktop-nav-grid" class="grid grid-cols-5 gap-1.5 max-h-[50vh] overflow-y-auto custom-scroll pr-1">
+            <!-- Buttons generated by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Đã làm
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Gắn cờ
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULT & REVIEW SCREEN ==================== -->
+    <section id="screen-result" class="hidden space-y-6">
+      <!-- Score Overview Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 sm:px-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold">Kết quả bài làm</h2>
+            <p id="result-subtitle" class="text-indigo-100 text-sm mt-1">Chế độ Thi thử</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-sm transition shadow-sm">
+              Làm lại các câu sai
+            </button>
+            <button onclick="returnToSetup()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-sm">
+              Làm bài mới
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-center">
+              <div class="text-xs font-semibold text-indigo-600 uppercase">Điểm (Thang 10)</div>
+              <div id="res-score-10" class="text-3xl font-extrabold text-indigo-700 mt-1">0.0</div>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+              <div class="text-xs font-semibold text-emerald-600 uppercase">Số câu đúng</div>
+              <div id="res-correct" class="text-3xl font-extrabold text-emerald-700 mt-1">0 / 0</div>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-100 text-center">
+              <div class="text-xs font-semibold text-rose-600 uppercase">Số câu sai / bỏ</div>
+              <div id="res-wrong" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-xs font-semibold text-slate-600 uppercase">Thời gian làm</div>
+              <div id="res-time" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">00:00</div>
+            </div>
+          </div>
+
+          <!-- Chapter Breakdown -->
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-3">Thống kê kết quả theo từng chương</h3>
+            <div id="chapter-stats" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Xem lại đáp án &amp; Giải thích chi tiết</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Đối chiếu lựa chọn của bạn với đáp án chuẩn theo giáo trình</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="setReviewFilter('all')" id="filter-all" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
+              Tất cả (<span id="count-all">0</span>)
+            </button>
+            <button onclick="setReviewFilter('wrong')" id="filter-wrong" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Câu sai (<span id="count-wrong">0</span>)
+            </button>
+            <button onclick="setReviewFilter('correct')" id="filter-correct" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Câu đúng (<span id="count-correct">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="review-list" class="space-y-5">
+          <!-- Review items rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Modal (Replaces alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Hủy
+        </button>
+        <button id="modal-confirm" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-5 border-t border-slate-200 bg-white text-center text-xs text-slate-500">
+    Bộ 210 câu hỏi trắc nghiệm lý thuyết bám sát giáo trình <strong>Lập trình và Tính toán Số với Fortran</strong> (Chương 1 – Chương 7).
+  </footer>
+
+  <script>
+    // ==================== CHAPTER TITLES ====================
+    const CHAPTER_NAMES = {
+      1: "Chương 1: Chương trình Fortran đầu tiên",
+      2: "Chương 2: Biến và Biểu thức Số học",
+      3: "Chương 3: Nhập, Xuất và Cấu trúc Rẽ nhánh",
+      4: "Chương 4: Vòng lặp và Tính toán Lặp",
+      5: "Chương 5: Mảng và Dữ liệu Số",
+      6: "Chương 6: Làm việc với Tệp ngoài",
+      7: "Chương 7: Hàm, Chương trình con và Tổ chức Chương trình"
+    };
+
+    // ==================== COMPLETE 210 QUESTIONS DATA ====================
+    // Format: [chapter, question, [A, B, C, D], answerIndex, explanation]
+    const RAW_QUESTIONS = [
+      // CHƯƠNG 1 (30 câu)
+      [1, "Chu trình học tập và làm việc được khuyến nghị xuyên suốt giáo trình Fortran là gì?", ["Viết → Biên dịch → Chạy → Nộp bài", "Viết → Dự đoán → Biên dịch → Chạy → Kiểm tra", "Sao chép → Biên dịch → Sửa lỗi → Lưu", "Thiết kế → Chạy thử → Xóa bản cũ → Báo cáo"], 1, "Chu trình chuẩn là: viết (write) → dự đoán (predict) → biên dịch (compile) → chạy (run) → kiểm tra (check)."],
+      [1, "Trong lập trình khoa học, khái niệm thuật toán (algorithm) được hiểu là gì?", ["Một tệp thực thi đuôi .exe", "Một quy trình hữu hạn, được xác định rõ ràng để giải quyết một bài toán", "Một trình soạn thảo mã nguồn như Geany", "Một danh sách các thông báo lỗi của trình biên dịch"], 1, "Thuật toán là quy trình hữu hạn, xác định rõ các bước; chương trình diễn đạt thuật toán đó bằng ngôn ngữ lập trình."],
+      [1, "Sự khác biệt cơ bản giữa tệp mã nguồn và tệp thực thi là gì?", ["Tệp mã nguồn do người viết (.f90), còn tệp thực thi là chương trình máy đọc được do trình biên dịch tạo ra", "Tệp mã nguồn có đuôi .exe, còn tệp thực thi có đuôi .f90", "Hai tệp này là một và tự động cập nhật cho nhau", "Tệp thực thi chỉ chứa các dòng chú thích"], 0, "Mã nguồn là văn bản thuần túy con người đọc được; trình biên dịch dịch nó sang tệp thực thi để bộ vi xử lý chạy."],
+      [1, "Vai trò chính của trình biên dịch (compiler) như gfortran là gì?", ["Soạn thảo văn bản giống Microsoft Word", "Đọc mã nguồn, kiểm tra cú pháp và dịch sang chỉ dẫn máy (tệp thực thi)", "Tự động sửa mọi lỗi logic vật lý trong công thức", "Vẽ đồ thị dữ liệu số trực tiếp"], 1, "Trình biên dịch kiểm tra cú pháp mã nguồn và dịch sang tệp thực thi nếu không có lỗi cú pháp."],
+      [1, "Điều gì xảy ra nếu bạn sửa và lưu tệp .f90 nhưng quên biên dịch lại trước khi chạy?", ["Trình biên dịch tự động chạy ngầm ngay khi lưu", "Hệ điều hành từ chối chạy chương trình", "Máy tính vẫn chạy phiên bản tệp thực thi cũ trước đó", "Chương trình tự động xóa tệp .f90"], 2, "Lưu tệp và biên dịch là hai bước riêng biệt; không biên dịch lại sẽ khiến bạn chạy nhầm tệp thực thi cũ."],
+      [1, "Loại lỗi nào vẫn cho phép chương trình biên dịch và chạy bình thường nhưng cho đáp số sai do công thức sai?", ["Lỗi cú pháp (syntax error)", "Lỗi thời gian chạy (run-time error)", "Lỗi logic (logical error)", "Lỗi đường dẫn thư mục"], 2, "Lỗi cú pháp bị trình biên dịch bắt; lỗi thời gian chạy làm sập khi chạy; lỗi logic vẫn chạy xong nhưng sai về mặt khoa học."],
+      [1, "Khái niệm mã giả (pseudocode) trong Chương 1 có đặc điểm gì?", ["Là mã Fortran hợp lệ có thể biên dịch trực tiếp bằng gfortran", "Mô tả cách tổ chức và thao tác dự kiến bằng ngôn ngữ gần gũi, không thể biên dịch được", "Là tệp thực thi trung gian trước khi chạy", "Là các dòng lệnh dùng để kiểm tra lỗi chính tả"], 1, "Mã giả dùng để phác thảo ý tưởng và cấu trúc chương trình cho con người đọc, không phải mã Fortran hợp lệ."],
+      [1, "Bốn phần chính theo đúng thứ tự của một chương trình Fortran cơ bản là gì?", ["Mở đầu → Đặc tả/Khai báo → Thực thi → Kết thúc", "Đặc tả → Mở đầu → Thực thi → Kết thúc", "Mở đầu → Thực thi → Đặc tả → Kết thúc", "Thực thi → Khai báo → Chú thích → Kết thúc"], 0, "Trình tự chuẩn: Program beginning (program) → Specification part (implicit none, khai báo) → Execution part → Program ending (end program)."],
+      [1, "Theo giới thiệu ở Chương 1, khi nào một tác vụ thường được tách thành hàm (function) thay vì chương trình con (subroutine)?", ["Khi tác vụ cần cung cấp nhiều giá trị và thực hiện nhiều thao tác nhập/xuất", "Khi tác vụ chủ yếu tính toán và trả về một giá trị duy nhất", "Khi tác vụ không cần nhận bất kỳ dữ liệu nào", "Khi tác vụ chỉ dùng để in văn bản ra màn hình"], 1, "Hàm (function) thường tính và trả về một giá trị duy nhất, còn chương trình con (subroutine) phù hợp cho tác vụ gồm nhiều hành động/nhiều kết quả."],
+      [1, "Tệp mã nguồn Fortran định dạng tự do hiện đại cần được lưu với định dạng và phần mở rộng nào?", ["Tài liệu Word với đuôi .docx", "Văn bản thuần túy (plain text) với đuôi .f90", "Tệp văn bản có đuôi .f90.txt", "Tệp bảng tính đuôi .csv"], 1, "Mã nguồn Fortran định dạng tự do phải lưu dạng văn bản thuần túy với phần mở rộng .f90 (tránh bị trình soạn thảo tự thêm .txt)."],
+      [1, "Về thiết lập môi trường cá nhân với Geany và gfortran, phát biểu nào sau đây là ĐÚNG?", ["Cài đặt Geany sẽ tự động cài đặt luôn trình biên dịch gfortran", "Geany là trình soạn thảo, gfortran là trình biên dịch; chúng là hai công cụ riêng biệt cần cài cả hai", "gfortran là trình soạn thảo, còn Geany là trình biên dịch", "Chỉ cần cài Geany là đủ để tạo tệp thực thi .exe"], 1, "Geany chỉ là trình soạn thảo (editor), còn gfortran là trình biên dịch (compiler); phải cài đặt cả hai."],
+      [1, "Câu lệnh nào trong cửa sổ dòng lệnh (terminal) dùng để kiểm tra xem trình biên dịch GNU Fortran đã được cài đặt đúng chưa?", ["gfortran --check", "gfortran --version", "geany --fortran", "fortran --ready"], 1, "Lệnh gfortran --version in ra thông tin phiên bản trình biên dịch nếu cài đặt thành công và có trong PATH."],
+      [1, "Quy tắc đặt tên thư mục và tệp mã nguồn được giáo trình khuyến nghị là gì?", ["Dùng tiếng Việt có dấu và khoảng trắng cho dễ đọc", "Không dùng khoảng trắng, dấu tiếng Việt hay ký tự đặc biệt; ưu tiên chữ thường nối bằng dấu gạch dưới", "Đặt tên ngắn gọn như code1.f90, test.f90 cho mọi bài", "Bắt buộc viết hoa toàn bộ tên tệp"], 1, "Khoảng trắng và dấu tiếng Việt có thể gây lỗi trên dòng lệnh; nên dùng tên mô tả rõ ràng, chữ thường nối bằng dấu gạch dưới (vd: loop_example_1.f90)."],
+      [1, "Phát biểu nào sau đây là ĐÚNG về tính phân biệt chữ hoa – chữ thường trong Fortran?", ["Phân biệt chữ hoa – chữ thường ở mọi từ khóa và tên biến", "Không phân biệt chữ hoa – chữ thường ở từ khóa và tên biến, nhưng CÓ phân biệt đối với văn bản trong dấu nháy", "Không phân biệt chữ hoa – chữ thường ngay cả với chuỗi nằm trong dấu nháy", "Mọi từ khóa bắt buộc phải viết IN HOA"], 1, "PROGRAM và program là như nhau với trình biên dịch, nhưng 'Fortran' và 'FORTRAN' là hai chuỗi khác nhau khi in ra."],
+      [1, "Tên chương trình (và tên biến) hợp lệ trong Fortran phải tuân theo quy tắc nào?", ["Bắt đầu bằng chữ cái; có thể chứa chữ cái, chữ số, dấu gạch dưới; không chứa khoảng trắng", "Có thể bắt đầu bằng chữ số hoặc dấu gạch dưới", "Có thể chứa khoảng trắng nếu đặt trong dấu ngoặc", "Chỉ được dài tối đa 6 ký tự"], 0, "Ví dụ hợp lệ: hello, first_program, motion1. Không hợp lệ: first program (có khoảng trắng)."],
+      [1, "Tên chương trình (sau từ khóa program) và tên tệp mã nguồn (.f90) có mối quan hệ thế nào?", ["Bắt buộc phải giống hệt nhau từng ký tự, nếu không sẽ lỗi biên dịch", "Không bắt buộc giống hệt nhau, nhưng nên đặt liên quan để dễ quản lý", "Bắt buộc phải khác nhau hoàn toàn", "Tên tệp tự động đổi theo tên chương trình khi biên dịch"], 1, "Fortran không ép tên chương trình trùng tên tệp, nhưng đặt liên quan (vd: program hello trong hello.f90) giúp dễ điều hướng."],
+      [1, "Khi viết tên chương trình đi kèm câu lệnh đóng end program, quy tắc nào là ĐÚNG?", ["Bắt buộc phải viết tên sau end program trong mọi trường hợp", "Không bắt buộc, nhưng là thói quen tốt; nếu viết thì tên phải khớp chính xác với tên sau program", "Tên sau end program có thể đặt tùy ý khác với tên sau program", "Không được phép viết tên chương trình sau end program"], 1, "Lặp lại tên sau end program giúp rõ ranh giới; nếu tên không khớp nhau trình biên dịch sẽ báo lỗi."],
+      [1, "Câu lệnh implicit none có mục đích chính là gì?", ["Tự động gán giá trị 0 cho mọi biến", "Vô hiệu hóa quy tắc định kiểu ngầm định theo chữ cái đầu, bắt buộc khai báo tường minh mọi biến", "Tắt toàn bộ cảnh báo của trình biên dịch", "Cho phép dùng biến mà không cần khai báo kiểu dữ liệu"], 1, "Định kiểu ngầm định dễ che giấu lỗi chính tả tên biến; implicit none buộc mọi biến phải khai báo trước khi dùng."],
+      [1, "Vị trí đúng của câu lệnh implicit none trong một chương trình chính đơn giản là ở đâu?", ["Ngay sau câu lệnh end program", "Ở đầu phần đặc tả, trước các khai báo biến và trước các câu lệnh thực thi", "Ở cuối phần thực thi, ngay trước end program", "Nằm xen kẽ giữa các câu lệnh print"], 1, "implicit none thuộc phần đặc tả (specification part), đặt ngay sau program và trước mọi khai báo cũng như lệnh thực thi."],
+      [1, "Trong câu lệnh print *, 'Hello, Fortran!', dấu hoa thị (*) và dấu phẩy (,) có vai trò gì?", ["Dấu * chọn xuất định hướng theo danh sách (trình biên dịch tự chọn bố cục); dấu phẩy ngăn cách là bắt buộc", "Dấu * yêu cầu in đậm chuỗi; dấu phẩy có thể bỏ qua", "Dấu * dùng để nhân chuỗi; dấu phẩy dùng để xuống dòng", "Dấu * mở chú thích; dấu phẩy đóng chú thích"], 0, "Dạng print *, chọn chế độ list-directed output; thiếu dấu * hoặc thiếu dấu phẩy đều gây lỗi cú pháp."],
+      [1, "Khi cần in một chuỗi có chứa dấu nháy đơn bên trong (ví dụ: Fortran is today's language.), cách viết nào thuận tiện nhất?", ["Dùng dấu nháy kép bao ngoài chuỗi đó", "Không thể in được dấu nháy đơn trong Fortran", "Thay dấu nháy đơn bằng dấu chấm than !", "Viết trực tiếp không cần dấu nháy bao ngoài"], 0, "Fortran cho phép dùng nháy đơn hoặc nháy kép làm dấu giới hạn (miễn mở/đóng khớp nhau); dùng nháy kép bao ngoài khi chuỗi chứa nháy đơn."],
+      [1, "Hai câu lệnh print *, 'Line A' và print *, 'Line B' viết riêng biệt sẽ tạo ra mấy dòng đầu ra?", ["Một dòng duy nhất chứa cả hai chuỗi", "Hai dòng riêng biệt vì mỗi câu lệnh print thông thường bắt đầu một dòng mới", "Ba dòng (có một dòng trống xen giữa)", "Không in ra gì vì thiếu lệnh xuống dòng"], 1, "Mỗi lệnh print mặc định tạo một bản ghi (dòng) mới; muốn in cùng một dòng thì viết nhiều mục cách nhau bởi dấu phẩy trong cùng một lệnh print."],
+      [1, "Trong chương trình mẫu ở Chương 1, câu lệnh print *, '' (chứa chuỗi rỗng) tạo ra hiệu ứng gì trên màn hình?", ["Gây lỗi cú pháp vì chuỗi không có ký tự", "In ra hai dấu nháy đơn", "Tạo ra một dòng trống ở kết quả đầu ra", "Xóa sạch màn hình trước khi in tiếp"], 2, "In chuỗi rỗng '' giúp chèn một dòng trống phân tách các nhóm thông tin cho dễ đọc."],
+      [1, "Trong Fortran định dạng tự do hiện đại, ký tự nào dùng để bắt đầu một chú thích (comment)?", ["Dấu thăng (#)", "Dấu chấm than (!)", "Hai dấu gạch chéo (//)", "Dấu phần trăm (%)"], 1, "Trình biên dịch bỏ qua mọi nội dung tính từ dấu chấm than (!) cho đến hết dòng đó."],
+      [1, "Một chú thích (comment) hữu ích trong mã nguồn khoa học nên ghi nội dung gì?", ["Lặp lại y nguyên câu lệnh Fortran bằng lời văn", "Giải thích mục đích chương trình, giả định vật lý, đơn vị đo hoặc quyết định không hiển nhiên", "Ghi mật khẩu cá nhân của người viết", "Viết càng dài càng tốt ở mọi dòng lệnh"], 1, "Chú thích tốt giải thích 'tại sao' (giả định, đơn vị, mục đích) thay vì chỉ lặp lại 'cái gì' mà lệnh đã thể hiện rõ."],
+      [1, "Việc thụt lề (2 khoảng trắng) và dùng dòng trống trong mã nguồn Fortran có tác dụng gì?", ["Bắt buộc về mặt cú pháp, thiếu thụt lề trình biên dịch sẽ báo lỗi", "Không làm thay đổi ý nghĩa câu lệnh nhưng giúp con người dễ đọc cấu trúc và dễ gỡ lỗi", "Giúp chương trình chạy nhanh hơn gấp đôi", "Làm giảm kích thước của tệp thực thi"], 1, "Fortran định dạng tự do không ép thụt lề, nhưng thụt lề nhất quán 2 khoảng trắng giúp nhìn rõ cấu trúc rẽ nhánh và vòng lặp."],
+      [1, "Trong lệnh biên dịch gfortran hello.f90 -o hello, tùy chọn -o có ý nghĩa gì?", ["Chỉ biên dịch các câu lệnh xuất (output)", "Chỉ định tên của tệp thực thi đầu ra", "Tối ưu hóa tốc độ chạy chương trình", "Mở tệp hello.f90 bằng trình soạn thảo"], 1, "-o (output) chỉ định tên tệp thực thi được tạo ra khi biên dịch thành công."],
+      [1, "Khi biên dịch với gfortran -o hello, tên tệp thực thi tạo ra trên Windows có đặc điểm gì?", ["Trình biên dịch tự động thêm phần mở rộng .exe tạo thành hello.exe", "Trình biên dịch tự động thêm phần mở rộng .f90", "Không thể chạy được trên Windows", "Tự động đặt tên là hello.txt"], 0, "Trên Windows, gfortran tự động gắn đuôi .exe; trên Linux không bắt buộc đuôi (giáo trình quy ước dùng .out cho rõ ràng)."],
+      [1, "Khi trình biên dịch báo hàng loạt thông báo lỗi cùng lúc, cách xử lý hiệu quả nhất là gì?", ["Cố gắng sửa tất cả các lỗi cùng một lúc từ dưới lên trên", "Đọc và sửa thông báo lỗi đầu tiên, biên dịch lại rồi mới xem các thông báo còn lại", "Xóa toàn bộ chương trình viết lại từ đầu", "Bỏ qua lỗi đầu tiên và chỉ sửa lỗi cuối cùng"], 1, "Một lỗi nhỏ ở đầu tệp (như thiếu dấu nháy) thường kéo theo nhiều lỗi dây chuyền bên dưới; sửa lỗi đầu tiên trước sẽ làm biến mất các lỗi giả."],
+      [1, "Một chương trình Fortran biên dịch thành công không có lỗi có đảm bảo rằng nó đúng về mặt khoa học không?", ["Có, trình biên dịch luôn kiểm tra cả công thức vật lý", "Không, biên dịch chỉ kiểm tra cú pháp; vẫn phải chạy kiểm thử với kết quả đã biết", "Có, nếu chương trình có sử dụng implicit none", "Có, nếu chương trình không có dòng chú thích nào"], 1, "Máy tính chỉ thực hiện đúng những gì được viết; nó không biết mô hình vật lý hay công thức của bạn có đúng hay không."],
+
+      // CHƯƠNG 2 (30 câu)
+      [2, "Một biến (variable) trong chương trình Fortran là gì?", ["Một vùng nhớ được đặt tên dùng để lưu trữ một giá trị có thể thay đổi khi chạy", "Một giá trị cố định không bao giờ thay đổi", "Một câu lệnh dùng để in kết quả ra màn hình", "Một tệp dữ liệu lưu trên ổ cứng"], 0, "Biến liên kết một vùng nhớ với tên có ý nghĩa vật lý (như mass, velocity) và giá trị của nó có thể thay đổi trong lúc chạy."],
+      [2, "Hằng số có tên (named constant) được khai báo bằng thuộc tính nào và có đặc điểm gì?", ["Thuộc tính constant; có thể thay đổi một lần duy nhất", "Thuộc tính parameter; giá trị không được phép thay đổi trong quá trình thực thi", "Thuộc tính fixed; không cần khai báo kiểu dữ liệu", "Thuộc tính static; chỉ dùng cho kiểu số nguyên"], 1, "Hằng số có tên dùng thuộc tính parameter (vd: double precision, parameter :: g = 9.80665d0); trình biên dịch ngăn mọi lệnh gán lại giá trị cho nó."],
+      [2, "Lợi ích chính của việc sử dụng hằng số có tên (parameter) thay vì viết trực tiếp con số lặp đi lặp lại trong công thức là gì?", ["Giúp công thức dễ đọc, tránh số vô nghĩa và chỉ cần cập nhật ở một nơi duy nhất nếu giá trị thay đổi", "Giúp bỏ qua câu lệnh implicit none", "Tự động chuyển đổi đơn vị đo cho chương trình", "Giảm số dòng lệnh print cần viết"], 0, "Hằng số có tên làm rõ ý nghĩa vật lý của con số và đảm bảo tính nhất quán khi cần chỉnh sửa."],
+      [2, "Vì tên biến không thể tự lưu giữ đơn vị vật lý, người lập trình nên quản lý đơn vị đo như thế nào?", ["Bỏ qua đơn vị vì Fortran tự quy đổi về hệ SI", "Nêu rõ đơn vị trong chú thích, nhãn đầu ra và chuyển toàn bộ dữ liệu về một hệ đơn vị nhất quán trước khi tính", "Chỉ cần đặt tên biến bằng chữ in hoa", "Chỉ sử dụng kiểu dữ liệu integer"], 1, "Trình biên dịch không hiểu thứ nguyên vật lý; việc ghi chú đơn vị và thống nhất hệ SI giúp tránh lỗi cộng mét với xentimét."],
+      [2, "Bốn kiểu dữ liệu cơ bản được giới thiệu trong Chương 2 của giáo trình là gì?", ["int, float, bool, string", "integer, real, logical, character", "number, decimal, flag, text", "short, double, true, char"], 1, "Bốn kiểu dữ liệu cơ bản của Fortran là integer, real, logical và character."],
+      [2, "Kiểu dữ liệu integer phù hợp nhất cho loại đại lượng nào sau đây?", ["Nhiệt độ đo được của một mẫu vật", "Số lượng hạt, đếm số phép đo và chỉ số vòng lặp/mảng", "Trạng thái bật/tắt của đầu dò", "Tên của một thí nghiệm"], 1, "Số nguyên được biểu diễn chính xác tuyệt đối trong phạm vi hỗ trợ, rất thích hợp để đếm số lượng và đánh chỉ số."],
+      [2, "Điều gì xảy ra khi gán một giá trị thực như -3.9 cho một biến kiểu integer?", ["Làm tròn đến số nguyên gần nhất là -4", "Cắt bỏ phần thập phân về phía số không, thu được -3", "Tự động đổi biến sang kiểu real", "Gây lỗi biên dịch ngay lập tức"], 1, "Phép chuyển đổi từ thực sang nguyên cắt bỏ phần thập phân về phía số 0 (3.9 thành 3, -3.9 thành -3)."],
+      [2, "Đặc điểm nào sau đây là ĐÚNG về kiểu dữ liệu số thực (real / double precision) trên máy tính?", ["Biểu diễn chính xác tuyệt đối mọi phân số thập phân vô hạn tuần hoàn", "Có độ chính xác và phạm vi hữu hạn; giá trị lưu trong hệ nhị phân có thể lệch rất nhỏ so với giá trị toán học", "Không thể lưu được các số âm", "Không thể lưu các số nhỏ hơn 1"], 1, "Hầu hết các phân số thập phân không thể biểu diễn chính xác tuyệt đối trong hệ nhị phân; đây là hành vi bình thường của số dấu phẩy động."],
+      [2, "Trong hằng giá trị 1.602176634d-19, ký hiệu d-19 có ý nghĩa gì?", ["Chia cho 19", "Nhân với 10 mũ -19 và chỉ định hằng số này có độ chính xác kép (double precision)", "Trừ đi 19 đơn vị", "Làm tròn đến 19 chữ số thập phân"], 1, "Trong ký hiệu khoa học của Fortran, chữ d vừa biểu thị lũy thừa cơ số 10 vừa quy định độ chính xác kép."],
+      [2, "Một biến kiểu logical trong Fortran có thể nhận những giá trị nào?", ["0 và 1", "'yes' và 'no'", ".true. và .false.", "true và false (không có dấu chấm)"], 2, "Hai hằng giá trị logic chuẩn trong Fortran là .true. và .false. (có dấu chấm ở hai đầu)."],
+      [2, "Với biến character(len=20), điều gì xảy ra nếu chuỗi được gán ngắn hơn hoặc dài hơn 20 ký tự?", ["Ngắn hơn thì điền khoảng trắng vào các vị trí thừa bên phải; dài hơn thì phần dư bên phải bị cắt bỏ", "Ngắn hơn thì báo lỗi; dài hơn thì tự mở rộng độ dài", "Ngắn hơn thì điền số 0; dài hơn thì cắt bên trái", "Cả hai trường hợp đều làm sập chương trình"], 0, "Chuỗi cố định độ dài sẽ được đệm khoảng trắng nếu ngắn hơn và bị cắt cụt phần thừa bên phải nếu dài hơn."],
+      [2, "Trong cấu trúc chương trình Fortran có implicit none, các câu lệnh khai báo biến được đặt ở đâu?", ["Ở bất kỳ vị trí nào trong chương trình, kể cả sau lệnh print", "Trong phần đặc tả, sau implicit none và trước câu lệnh thực thi đầu tiên", "Trước câu lệnh program", "Sau câu lệnh end program"], 1, "Mọi khai báo biến và hằng số phải nằm trong phần đặc tả, sau implicit none và trước phần thực thi."],
+      [2, "Ngay sau khi một biến được khai báo (chưa có phép gán), giá trị của nó như thế nào?", ["Tự động được Fortran gán bằng 0", "Chưa có giá trị ban đầu có ý nghĩa; đọc biến chưa khởi tạo có thể cho kết quả không đoán trước được", "Tự động được gán bằng 1", "Tự động nhận giá trị của biến đứng trước nó"], 1, "Khai báo chỉ dành sẵn vùng nhớ; phải luôn gán giá trị trước khi đưa biến vào tính toán."],
+      [2, "Trong câu lệnh gán variable = expression, Fortran thực hiện theo trình tự nào?", ["Xóa biến vế trái rồi mới kiểm tra vế phải", "Tính giá trị biểu thức ở vế phải trước, sau đó lưu kết quả vào biến ở vế trái", "So sánh xem hai vế có bằng nhau không", "Thực hiện đồng thời cả hai vế như phương trình đại số"], 1, "Dấu = là phép gán (assignment): tính xong biểu thức vế phải rồi ghi kết quả vào vùng nhớ của biến vế trái."],
+      [2, "Tại sao câu lệnh step = step + 1 lại hoàn toàn hợp lệ trong Fortran?", ["Vì Fortran giải phương trình tìm nghiệm cho step", "Vì dấu = là phép gán: đọc giá trị cũ của step ở vế phải, cộng 1, rồi lưu giá trị mới đè lên step", "Vì step là hằng số có tên", "Vì trình biên dịch tự bỏ qua vế trái"], 1, "Nếu step đang bằng 4 thì vế phải bằng 5 và sau phép gán step trở thành 5."],
+      [2, "Năm toán tử số học cơ bản trong Fortran gồm những ký hiệu nào?", ["+, -, *, /, ^", "+, -, *, /, **", "+, -, x, :, **", "+, -, *, %, **"], 1, "Fortran dùng +, -, *, / và ** (hai dấu hoa thị cho lũy thừa)."],
+      [2, "Biểu thức toán học 2x^2 được chuyển sang cú pháp Fortran đúng như thế nào?", ["2x^2", "2.0d0 * x**2", "2 * x^2", "2x**2"], 1, "Phép nhân phải viết tường minh bằng dấu * và lũy thừa phải viết bằng ** (không dùng ^)."],
+      [2, "Ký tự nào được đặt ở cuối dòng để báo hiệu một câu lệnh Fortran dài được viết tiếp ở dòng kế tiếp?", ["Dấu gạch chéo ngược (\\)", "Dấu và (&)", "Dấu chấm phẩy (;)", "Dấu cộng (+)"], 1, "Trong Fortran định dạng tự do, dấu và (&) nối tiếp câu lệnh sang dòng tiếp theo mà không làm thay đổi ý nghĩa."],
+      [2, "Thứ tự ưu tiên thực hiện các phép toán số học trong Fortran (từ cao xuống thấp) là gì?", ["Ngoặc đơn → Nhân/Chia → Lũy thừa → Cộng/Trừ", "Ngoặc đơn → Lũy thừa → Nhân/Chia → Cộng/Trừ", "Lũy thừa → Ngoặc đơn → Cộng/Trừ → Nhân/Chia", "Luôn tính từ trái sang phải không phân biệt toán tử"], 1, "Thứ tự ưu tiên: (1) Ngoặc đơn, (2) Lũy thừa **, (3) Nhân/Chia *, /, (4) Cộng/Trừ +, -."],
+      [2, "Khi có nhiều toán tử cùng mức ưu tiên liên tiếp nhau, quy tắc kết hợp trong Fortran là gì?", ["Tất cả đều tính từ trái sang phải", "Nhân/chia và cộng/trừ tính từ trái sang phải; riêng phép lũy thừa (**) kết hợp từ phải sang trái", "Tất cả đều tính từ phải sang trái", "Cộng/trừ tính từ phải sang trái, còn lại từ trái sang phải"], 1, "Ví dụ a / b * c là (a / b) * c (trái sang phải), nhưng a**b**c là a**(b**c) (phải sang trái)."],
+      [2, "Biểu thức a / b + c trong Fortran tương ứng với công thức toán học nào?", ["a / (b + c)", "(a / b) + c", "a / (b * c)", "(a + c) / b"], 1, "Vì phép chia có độ ưu tiên cao hơn phép cộng, a / b + c nghĩa là (a / b) + c; muốn tính a/(b+c) bắt buộc phải dùng ngoặc đơn."],
+      [2, "Kết quả của biểu thức chia số nguyên 5 / 2 trong Fortran là bao nhiêu?", ["2.5", "2", "3", "2.0"], 1, "Khi cả hai toán hạng đều là số nguyên, Fortran thực hiện phép chia nguyên và cắt bỏ phần thập phân, cho kết quả là 2."],
+      [2, "Nếu real_result là biến số thực và ta viết real_result = 5 / 2, giá trị lưu vào real_result là bao nhiêu?", ["2.5", "2.0", "3.0", "Lỗi biên dịch"], 1, "Phép chia nguyên 5 / 2 được tính trước ra 2, sau đó mới được chuyển sang kiểu thực thành 2.0 để gán vào biến."],
+      [2, "Khi cần chia hai biến số nguyên total và count để lấy kết quả thực độ chính xác kép, cách viết nào sau đây là chuẩn xác?", ["average = total / count", "average = dble(total) / dble(count)", "average = int(total / count)", "average = total // count"], 1, "Hàm nội tại dble() chuyển số nguyên sang số thực độ chính xác kép trước khi chia, tránh mất phần thập phân."],
+      [2, "Trong Fortran, hàm nội tại log(x) tính giá trị gì và yêu cầu miền xác định của đối số thực x là gì?", ["Tính lôgarit cơ số 10; yêu cầu x >= 0", "Tính lôgarit tự nhiên (ln x); yêu cầu x > 0", "Tính lôgarit cơ số 2; yêu cầu x khác 0", "Tính hàm mũ e^x; không giới hạn x"], 1, "log(x) là lôgarit tự nhiên ln(x) đòi hỏi x > 0; còn sqrt(x) đòi hỏi x >= 0."],
+      [2, "Đối số truyền vào các hàm lượng giác nội tại sin(x) và cos(x) trong Fortran phải có đơn vị là gì?", ["Độ (degree)", "Radian", "Vòng (revolution)", "Tự động nhận diện theo giá trị lớn hay nhỏ"], 1, "Các hàm sin, cos dùng đơn vị radian; nếu góc ban đầu tính bằng độ cần nhân với pi / 180.0d0."],
+      [2, "Trên máy tính thông dụng hiện nay, kiểu real mặc định và kiểu double precision thường cung cấp khoảng bao nhiêu chữ số thập phân có nghĩa?", ["real: ~2–3 chữ số; double precision: ~6–7 chữ số", "real: ~6–7 chữ số; double precision: ~15–16 chữ số", "real: ~15–16 chữ số; double precision: ~30–32 chữ số", "Cả hai đều có đúng 10 chữ số"], 1, "Vì tính toán số đòi hỏi độ chính xác cao, học phần sử dụng thống nhất double precision (~15–16 chữ số có nghĩa)."],
+      [2, "Cho biến double precision :: x. Khi viết x = 1.0 / 3.0 thay vì x = 1.0d0 / 3.0d0, vấn đề gì xảy ra?", ["Không có khác biệt gì vì x đã khai báo double precision", "Phép chia 1.0 / 3.0 bị tính trước bằng kiểu real mặc định (độ chính xác thấp hơn) rồi mới gán vào x", "Chương trình báo lỗi cú pháp", "Kết quả bị biến thành 0"], 1, "Khai báo biến vế trái không tự nâng độ chính xác cho các hằng và phép toán ở vế phải; cần viết 1.0d0 / 3.0d0."],
+      [2, "Vì sao giáo trình khuyến cáo KHÔNG sử dụng cách khai báo real*8 trong các chương trình mới?", ["Vì real*8 chỉ lưu được số nguyên", "Vì real*8 là phần mở rộng riêng của trình biên dịch (phi chuẩn), không thuộc chuẩn Fortran như double precision", "Vì real*8 chiếm bộ nhớ gấp 8 lần double precision", "Vì real*8 không thể dùng với hàm sqrt"], 1, "double precision và ký hiệu mũ d thuộc chuẩn Fortran; ngoài ra Fortran hiện đại còn hỗ trợ tham số kind như real(real64) từ iso_fortran_env."],
+      [2, "Theo Hình 2.1 trong giáo trình, sự khác nhau giữa độ đúng (accuracy) và độ chụm (precision) là gì?", ["Độ chụm là mức độ gần nhau giữa các kết quả lặp lại; độ đúng là mức độ gần của giá trị trung bình so với giá trị thực", "Độ chụm là mức độ gần giá trị thực; độ đúng là số chữ số in ra màn hình", "Hai khái niệm hoàn toàn đồng nghĩa nhau", "In càng nhiều chữ số thập phân thì độ đúng vật lý càng cao"], 0, "Một phép đo có thể có độ chụm cao (các điểm tụ sát nhau) nhưng độ đúng thấp (lệch xa tâm bia do sai số hệ thống)."],
+
+      // CHƯƠNG 3 (30 câu)
+      [3, "Lợi ích chính của việc đọc dữ liệu từ bàn phím (read) so với gán giá trị cố định trong mã nguồn là gì?", ["Có thể chạy khảo sát nhiều trường hợp đầu vào khác nhau mà không cần sửa mã và biên dịch lại", "Giúp chương trình tự động sửa lỗi công thức", "Làm tăng độ chính xác của biến số thực", "Không cần khai báo biến nữa"], 0, "Nhập dữ liệu khi chạy biến chương trình minh họa cố định thành công cụ tính toán có thể tái sử dụng."],
+      [3, "Khi chương trình thực thi đến câu lệnh read *, mass, điều gì xảy ra?", ["Chương trình tự sinh ra một số ngẫu nhiên cho mass", "Quá trình thực thi tạm dừng chờ người dùng gõ giá trị và nhấn Enter rồi chuyển sang kiểu của mass", "Chương trình in giá trị của mass ra màn hình", "Chương trình kết thúc ngay lập tức"], 1, "read * thực hiện nhập định hướng theo danh sách, tạm dừng chờ dữ liệu từ bàn phím."],
+      [3, "Khi nhập một số thực từ bàn phím cho biến kiểu double precision, người dùng có bắt buộc phải gõ hậu tố d0 (như 2.5d0) không?", ["Bắt buộc phải gõ d0 nếu không sẽ báo lỗi", "Không bắt buộc khi nhập từ bàn phím (gõ 2.5 hay 2.5d0 đều được); hậu tố d0 chỉ cần cho hằng số trong mã nguồn", "Chỉ được gõ số nguyên", "Phải gõ kèm đơn vị đo phía sau"], 1, "Khi nhập từ bàn phím, hệ thống tự chuyển văn bản số sang kiểu dữ liệu đã khai báo của biến tiếp nhận."],
+      [3, "Khi đọc nhiều giá trị trong cùng một câu lệnh read *, distance, elapsed_time, người dùng phân cách các giá trị bằng gì?", ["Bằng dấu chấm phẩy (;)", "Bằng một hoặc nhiều khoảng trắng, hoặc bằng dấu phẩy (,); các giá trị được gán đúng theo thứ tự biến", "Bằng dấu hai chấm (:)", "Bắt buộc phải dùng dấu ngoặc đơn"], 1, "Thứ tự nhập phải khớp thứ tự biến trong lệnh read, vì vậy lời nhắc (prompt) cần ghi rõ thứ tự và đơn vị."],
+      [3, "Trong chế độ nhập định hướng theo danh sách cho biến kiểu logical, những cách gõ nào sau đây là thông dụng và hợp lệ?", ["0 và 1", "T, F, .true., .false.", "yes và no", "on và off"], 1, "Fortran chấp nhận T, F, .true. và .false. khi nhập dữ liệu logic định hướng theo danh sách."],
+      [3, "Để đọc trọn vẹn một dòng văn bản có chứa khoảng trắng (như tên thí nghiệm) từ bàn phím vào biến character, ta nên dùng câu lệnh nào?", ["read *, experiment_title", "read (*, '(A)') experiment_title", "read (*, '(I5)') experiment_title", "print *, experiment_title"], 1, "read * chỉ đọc đến khoảng trắng đầu tiên; định dạng '(A)' đọc trọn vẹn cả dòng văn bản bao gồm khoảng trắng."],
+      [3, "Một nhãn đầu ra (output label) tốt khi hiển thị kết quả vật lý nên cung cấp những thông tin nào?", ["Chỉ cần ghi chữ 'Result:' cho ngắn gọn", "Đại lượng vật lý, đơn vị đo và ngữ cảnh phân biệt với kết quả khác", "Tên tệp mã nguồn và số dòng lệnh", "Chỉ cần in con số mà không cần chữ"], 1, "Ví dụ 'Kinetic energy (J):' rõ ràng hơn nhiều so với 'Result:' vì trình biên dịch không tự biết đơn vị vật lý."],
+      [3, "Việc dùng xuất có định dạng để hiển thị ít chữ số thập phân hơn (ví dụ 2 chữ số) có làm thay đổi giá trị đang lưu trong bộ nhớ của biến không?", ["Có, biến trong bộ nhớ bị làm tròn vĩnh viễn theo số chữ số hiển thị", "Không, xuất có định dạng chỉ kiểm soát hình thức hiển thị chứ không làm thay đổi giá trị lưu trong bộ nhớ", "Có, biến bị chuyển từ double precision sang real", "Có, phần thập phân bị xóa hẳn"], 1, "Độ chính xác lưu trữ trong bộ nhớ và định dạng hiển thị đầu ra là hai việc hoàn toàn tách biệt."],
+      [3, "Trong câu lệnh write (*, '(A, F8.2)') 'T = ', temp, dấu hoa thị (*) đầu tiên biểu thị điều gì?", ["Màn hình (đầu ra chuẩn)", "Xuất định hướng theo danh sách", "Phép nhân hai đại lượng", "Tệp văn bản mặc định"], 0, "Vị trí tham số đầu tiên trong write(unit, format) là đích xuất; dấu * chỉ màn hình."],
+      [3, "Trong các bộ mô tả định dạng (edit descriptors), bộ mô tả Iw và nX lần lượt dùng để làm gì?", ["Iw in số nguyên trong trường rộng w; nX chèn thêm n khoảng trắng", "Iw in số thực; nX xuống n dòng", "Iw in văn bản; nX in giá trị logic", "Iw in ký hiệu khoa học; nX lặp lệnh n lần"], 0, "Các bộ mô tả cơ bản: A (ký tự), Iw (số nguyên), Fw.d (thực phẩy tĩnh), Ew.d/ESw.d (mũ/khoa học), Lw (logic), nX (khoảng trắng)."],
+      [3, "Trong bộ mô tả định dạng số thực F10.3, hai con số 10 và 3 có ý nghĩa gì?", ["10 chữ số trước dấu chấm và 3 chữ số sau dấu chấm", "Tổng độ rộng trường hiển thị là 10 vị trí và in ra 3 chữ số sau dấu chấm thập phân", "In ra 10 lần với bước nhảy 3", "Số mũ tối đa là 10 và độ chính xác là 3"], 1, "Trong Fw.d, w là tổng số ký tự của cả trường (gồm dấu, phần nguyên, dấu chấm và phần thập phân), còn d là số chữ số thập phân."],
+      [3, "Bộ mô tả ESw.d (ví dụ ES16.8) khác gì so với Fw.d và hữu ích nhất khi nào?", ["ESw.d dùng ký hiệu khoa học (đặt 1 chữ số khác 0 trước dấu chấm thập phân), rất hữu ích cho các đại lượng rất lớn hoặc rất nhỏ", "ESw.d chỉ dùng để in số nguyên lớn", "ESw.d luôn làm tròn số thành số nguyên", "ESw.d chỉ in ra giá trị tuyệt đối"], 0, "Với hằng số như tốc độ ánh sáng (2.998d8) hay điện tích electron (1.602d-19), dạng ES hiển thị rõ ràng và gọn gàng nhất."],
+      [3, "Điều gì xảy ra nếu tổng độ rộng trường w trong Fw.d quá hẹp không chứa hết giá trị số cần in?", ["Chương trình tự nới rộng trường hiển thị", "Chương trình in ra một dãy dấu hoa thị (***) thay vì giá trị số", "Chương trình tự động xóa bớt chữ số hàng lớn nhất", "Chương trình tắt đột ngột"], 1, "Hàng dấu hoa thị (*) là dấu hiệu tràn độ rộng trường hiển thị; cách khắc phục là tăng w lên."],
+      [3, "Bộ đặc tả advance='no' trong câu lệnh write (*, '(A)', advance='no') 'Enter r: ' có tác dụng gì?", ["Không cho phép người dùng nhập dữ liệu", "Ngăn tự động xuống dòng sau khi in, giúp lời nhắc và phần nhập nằm trên cùng một dòng", "In ngược chuỗi ký tự từ phải sang trái", "Tắt chế độ kiểm tra lỗi định dạng"], 1, "Mặc định write sẽ xuống dòng sau khi in xong; advance='no' giữ con trỏ nằm lại trên cùng dòng đó."],
+      [3, "Cặp toán tử quan hệ nào sau đây tương đương nhau giữa dạng ký hiệu và dạng chữ truyền thống?", ["/= và .ne.", "== và .ne.", "<= và .lt.", ">= và .gt."], 0, "Các cặp tương đương: == (.eq.), /= (.ne.), < (.lt.), <= (.le.), > (.gt.), >= (.ge.)."],
+      [3, "Sự khác biệt giữa toán tử = và toán tử == trong Fortran là gì?", ["Hai toán tử có ý nghĩa giống hệt nhau", "= là toán tử gán giá trị vào biến; == là toán tử quan hệ so sánh bằng trả về kết quả logic", "= dùng cho số nguyên; == dùng cho số thực", "= dùng trong if; == dùng ngoài if"], 1, "Nhầm lẫn = với == là lỗi rất phổ biến khi mới viết điều kiện rẽ nhánh."],
+      [3, "Cách viết biểu thức kiểm tra điều kiện toán học 0 < x < 1 hợp lệ trong Fortran là gì?", ["0.0d0 < x < 1.0d0", "(x > 0.0d0) .and. (x < 1.0d0)", "(x > 0.0d0) .or. (x < 1.0d0)", "0.0d0 .lt. x .lt. 1.0d0"], 1, "Fortran không cho phép viết so sánh nối tiếp dạng chuỗi; phải tách thành hai phép so sánh nối bằng .and.."],
+      [3, "Tại sao việc kiểm tra bằng nhau tuyệt đối (x == reference) giữa hai số thực tính toán được lại không an toàn?", ["Vì Fortran không cho phép dùng == với số thực", "Vì sai số làm tròn dấu phẩy động có thể khiến hai giá trị bằng nhau về lý thuyết bị lệch nhau một chút", "Vì phép == chạy quá chậm", "Vì == chỉ so sánh dấu của số thực"], 1, "Cách làm chuẩn là kiểm tra độ lệch tuyệt đối nhỏ hơn hoặc bằng sai số cho phép: abs(x - reference) <= tolerance."],
+      [3, "Kết quả của biểu thức A .or. B nhận giá trị .true. khi nào?", ["Chỉ khi cả A và B cùng đúng", "Khi ít nhất một trong hai điều kiện A hoặc B đúng", "Chỉ khi cả A và B cùng sai", "Khi A và B có giá trị khác nhau"], 1, ".and. đòi hỏi cả hai cùng đúng; .or. chỉ cần ít nhất một điều kiện đúng; .not. đảo ngược giá trị logic."],
+      [3, "Trong Fortran, hai toán tử logic .eqv. và .neqv. dùng để làm gì?", ["So sánh độ lớn hai số thực", "Kiểm tra hai giá trị logic có giống nhau (.eqv.) hay khác nhau (.neqv.)", "Cộng và trừ hai số nguyên", "Kiểm tra một biến đã được khai báo chưa"], 1, "Để so sánh hai biến kiểu logical với nhau, Fortran dùng .eqv. (tương đương) và .neqv. (không tương đương)."],
+      [3, "Tại sao biểu thức (volume /= 0.0d0) .and. (mass / volume > min_d) lại KHÔNG an toàn trong Fortran?", ["Vì dấu /= không dùng được cùng .and.", "Vì Fortran không đảm bảo đánh giá đoản mạch (short-circuit), nên phép chia cho 0 vẫn có thể bị thực hiện", "Vì không được viết phép chia bên trong biểu thức quan hệ", "Vì thiếu toán tử .not."], 1, "Phải tách kiểm tra mẫu số khác 0 ra một cấu trúc if bên ngoài trước khi thực hiện phép chia bên trong."],
+      [3, "Sự khác biệt cú pháp giữa câu lệnh if một dòng và cấu trúc khối if (block if) là gì?", ["Câu lệnh if một dòng chỉ điều khiển duy nhất 1 lệnh đơn và không dùng then / end if; khối if dùng then và kết thúc bằng end if", "Cả hai đều bắt buộc phải có end if", "Khối if không cần dùng dấu ngoặc đơn bao quanh điều kiện", "Câu lệnh if một dòng có thể chứa nhánh else"], 0, "Khối if dùng khi cần thực thi nhiều câu lệnh hoặc có các nhánh else if / else."],
+      [3, "Trong chuỗi rẽ nhánh if - else if - else, trình tự kiểm tra các điều kiện diễn ra thế nào?", ["Kiểm tra từ dưới lên trên", "Kiểm tra từ trên xuống dưới; thực thi nhánh đúng đầu tiên và bỏ qua toàn bộ các nhánh còn lại", "Thực thi tất cả các nhánh có điều kiện đúng", "Luôn thực thi nhánh else cuối cùng"], 1, "Chỉ có tối đa một nhánh được thực thi; do đó thứ tự đặt các điều kiện phải được sắp xếp cẩn thận."],
+      [3, "Khi hiện thực hóa và kiểm thử một mô hình hàm vật lý từng khúc (piecewise), tại sao việc kiểm thử tại các điểm biên lại đặc biệt quan trọng?", ["Để kiểm tra xem chương trình có bị khoảng trống, sự chồng lấp hay tính gián đoạn ngoài ý muốn tại biên hay không", "Vì trình biên dịch chỉ biên dịch tại các điểm biên", "Để làm giảm thời gian chạy chương trình", "Vì các giá trị không nằm ở biên luôn tự động đúng"], 0, "Ví dụ trong mô hình khí quyển, phải kiểm thử tại h = 0, 11000, 20000 m để đảm bảo mỗi điểm biên rơi vào đúng một nhánh."],
+      [3, "Trong điều kiện if lồng nhau, tên cấu trúc (construct name, ví dụ physical_check: if ...) có đặc điểm gì?", ["Là một biến logic phải khai báo trong phần đặc tả", "Không phải biến, không cần khai báo; chỉ dùng để định danh giúp rõ end if nào đóng khối nào", "Là tên một chương trình con có thể gọi bằng call", "Bắt buộc phải đặt cho mọi câu lệnh if"], 1, "Tên cấu trúc giúp tăng tính rõ ràng khi có nhiều khối if lồng nhau sâu."],
+      [3, "Biểu thức bộ chọn (selector) của cấu trúc select case KHÔNG ĐƯỢC PHÉP thuộc kiểu dữ liệu nào?", ["integer", "logical", "character", "real / double precision"], 3, "select case chỉ dùng cho các giá trị rời rạc kiểu integer, logical hoặc character; các khoảng số thực phải xử lý bằng if - else if."],
+      [3, "Trong cấu trúc select case với biến kiểu character, hai giá trị 'A' và 'a' được xử lý như thế nào, và case default dùng để làm gì?", ["'A' và 'a' là giống nhau; case default bắt buộc đặt ở dòng đầu tiên", "'A' và 'a' là hai giá trị khác nhau (có phân biệt hoa/thường); case default xử lý mọi trường hợp không khớp các case phía trên", "Không thể dùng select case cho kiểu character", "case default dùng để kết thúc chương trình ngay lập tức"], 1, "Lựa chọn ký tự trong select case phân biệt hoa/thường; case default giúp bắt các lựa chọn không hợp lệ."],
+      [3, "Dữ liệu đầu vào của một chương trình vật lý cần được kiểm tra ở hai mức độ tách biệt nào?", ["Mức độ đẹp của phông chữ và độ dài tên biến", "Mức 1: dữ liệu có chuyển đổi hợp lệ sang kiểu dữ liệu yêu cầu không; Mức 2: giá trị có hợp lệ về mặt toán học và vật lý không", "Chỉ cần kiểm tra cú pháp khi biên dịch", "Chỉ cần kiểm tra khi chương trình bị sập"], 1, "Ví dụ nhập -2.0 cho bán kính vẫn chuyển đổi thành công sang số thực (mức 1 đạt), nhưng không hợp lệ về mặt vật lý (mức 2 không đạt)."],
+      [3, "Khi dùng iostat=status trong lệnh read, ý nghĩa các giá trị của biến nguyên status là gì?", ["status == 0: thành công; status > 0: lỗi nhập/chuyển đổi dữ liệu; status < 0: chạm cuối dữ liệu (EOF)", "status == 1: thành công; status == 0: thất bại", "status > 0: hết dữ liệu; status < 0: nhập sai kiểu", "status == 0: lỗi nghiêm trọng"], 0, "Không nên kiểm tra một con số lỗi cụ thể vì mã khác 0 tùy thuộc trình biên dịch; chỉ nên xét == 0, > 0 hay < 0."],
+      [3, "Sự khác biệt giữa câu lệnh stop và error stop trong Fortran là gì?", ["stop biểu thị kết thúc chương trình bình thường; error stop kết thúc ngay lập tức và báo hiệu chương trình kết thúc không thành công do lỗi nghiêm trọng", "error stop tự động sửa lỗi và yêu cầu nhập lại dữ liệu", "stop chỉ dùng trong vòng lặp, error stop chỉ dùng trong if", "Hai câu lệnh hoàn toàn giống nhau"], 0, "error stop có thể kèm thông điệp giải thích và đảm bảo không có câu lệnh phía sau nào chạy với dữ liệu lỗi."],
+
+      // CHƯƠNG 4 (30 câu)
+      [4, "Tại sao vòng lặp lại đóng vai trò thiết yếu trong lập trình và tính toán số?", ["Vì giúp lặp lại một khối lệnh theo quy tắc rõ ràng, dễ mở rộng quy mô và là cấu trúc nền tảng của nhiều phương pháp lặp", "Vì Fortran không cho phép viết quá 10 câu lệnh liên tiếp", "Vì vòng lặp tự động loại bỏ sai số dấu phẩy động", "Vì vòng lặp thay thế hoàn toàn cho biến và mảng"], 0, "Vòng lặp giúp tính quỹ đạo tại nhiều thời điểm, cộng hàng trăm số hạng hoặc cải thiện nghiệm xấp xỉ lặp đi lặp lại."],
+      [4, "Trong thuật ngữ về vòng lặp, một \"lần lặp\" (iteration) được hiểu là gì?", ["Một lần biên dịch lại chương trình", "Một lượt thực thi khối câu lệnh nằm bên trong thân vòng lặp", "Số lượng biến khai báo trước vòng lặp", "Tên của biến đếm vòng lặp"], 1, "Trong mỗi lần lặp, khối lệnh giữa do và end do được thực thi một lượt."],
+      [4, "Bốn yếu tố cơ bản cần xác định trước khi viết một vòng lặp là gì?", ["Lệnh cần lặp, đại lượng thay đổi mỗi lần lặp, giá trị khởi tạo ban đầu và quy tắc dừng", "Tên tệp, kiểu dữ liệu, định dạng in và số dòng chú thích", "Số biến nguyên, số biến thực, số hằng số và số lệnh print", "Hệ điều hành, trình biên dịch, đường dẫn và bộ nhớ"], 0, "Khởi tạo sai làm sai mọi kết quả, còn quy tắc dừng sai khiến vòng lặp dừng quá sớm hoặc chạy vô tận."],
+      [4, "Khi nào ta nên sử dụng vòng lặp do điều khiển bằng biến đếm (do i = start, stop, step)?", ["Khi hoàn toàn không biết trước số lần lặp", "Khi biết trước số lần lặp cần thực hiện", "Chỉ khi cần đếm ngược", "Chỉ khi không có phép tính số học nào bên trong"], 1, "Vòng lặp do biến đếm gọn gàng và an toàn nhất khi số lần lặp đã xác định trước."],
+      [4, "Trong vòng lặp do i = 1, 5 (lược bỏ tham số bước nhảy step), giá trị mặc định của bước nhảy là bao nhiêu?", ["0", "1", "2", "-1"], 1, "Nếu không ghi bước nhảy, Fortran mặc định step = 1 (i nhận các giá trị 1, 2, 3, 4, 5)."],
+      [4, "Trong vòng lặp do i = 0, 10, 2, giá trị cuối cùng 10 có được thực thi trong vòng lặp không?", ["Không, vòng lặp chỉ chạy đến 8", "Có, giá trị cuối được bao gồm khi biến đếm chạm đúng tới nó (0, 2, 4, 6, 8, 10)", "Có, và chạy thêm một lần nữa tại 12", "Gây lỗi biên dịch vì bắt đầu từ 0"], 1, "Cả giá trị đầu và giá trị cuối đều được bao gồm trong vòng lặp do của Fortran khi chạm đúng tới chúng."],
+      [4, "Quy tắc nào sau đây là ĐÚNG về tham số bước nhảy (step) của vòng lặp do biến đếm?", ["Bước nhảy có thể bằng 0 để giữ nguyên biến đếm", "Bước nhảy tuyệt đối không được bằng 0; dùng bước nhảy âm khi muốn biến đếm giảm dần", "Bước nhảy luôn phải là số dương", "Bước nhảy phải là một số thực"], 1, "Ví dụ do i = 5, 1, -1 đếm giảm từ 5 xuống 1; bước nhảy bằng 0 là không hợp lệ."],
+      [4, "Vòng lặp do i = 1, 5, -1 sẽ thực hiện bao nhiêu lần lặp?", ["5 lần", "1 lần", "0 lần (không thực hiện lần nào)", "Vô hạn lần"], 2, "Dấu của bước nhảy phải hướng từ giá trị đầu về giá trị cuối; bước nhảy -1 từ 1 tới 5 khiến thân vòng lặp chạy 0 lần."],
+      [4, "Bên trong thân một vòng lặp do điều khiển bằng biến đếm i, điều gì KHÔNG ĐƯỢC PHÉP làm đối với biến i?", ["In giá trị của i ra màn hình", "Dùng i trong biểu thức tính toán ở vế phải", "Gán một giá trị mới làm thay đổi trực tiếp biến đếm i", "Chuyển đổi i sang số thực bằng dble(i)"], 2, "Cấu trúc do tự kiểm soát biến đếm của nó; tuyệt đối không gán lại biến đếm bên trong thân vòng lặp."],
+      [4, "Tại sao giáo trình khuyên KHÔNG nên dùng biến điều khiển vòng lặp kiểu số thực (ví dụ do x = 0.0d0, 1.0d0, 0.1d0)?", ["Vì phép cộng dấu phẩy động lặp lại tích lũy sai số làm tròn, gây bất định số lần lặp và việc chạm giá trị cuối", "Vì số thực không thể dùng trong câu lệnh print", "Vì Fortran chưa bao giờ hỗ trợ số thực", "Vì vòng lặp số thực luôn chạy đúng 1 lần"], 0, "Sai số làm tròn có thể khiến số lần lặp lệch đi 1 bước; nhiều trình biên dịch hiện đại cảnh báo hoặc từ chối dạng cũ này."],
+      [4, "Cách làm chuẩn xác để tạo dãy điểm lưới thực cách đều nhau từ x_min với bước dx trong vòng lặp là gì?", ["Dùng biến đếm nguyên i và tính x = x_min + dble(i) * dx", "Cộng dồn x = x + dx trong vòng lặp không cần biến đếm", "Dùng biến đếm kiểu logical", "Gõ tay từng giá trị x mà không dùng vòng lặp"], 0, "Dùng biến đếm nguyên đảm bảo số lần lặp chính xác tuyệt đối và tránh tích lũy sai số cộng dồn."],
+      [4, "Nếu một vòng lặp ngoài chạy 3 lần và vòng lặp trong chạy 4 lần (vòng lặp lồng nhau), tổng số lần thực thi khối lệnh trong cùng là bao nhiêu?", ["7 lần", "12 lần", "4 lần", "3 lần"], 1, "Ứng với mỗi lần của vòng ngoài, vòng trong chạy đủ 4 lần nên tổng cộng là 3 × 4 = 12 lần."],
+      [4, "Tên cấu trúc (construct name, ví dụ search_loop: do ...) trong vòng lặp lồng nhau có tác dụng gì?", ["Tạo ra một biến đếm thứ hai", "Làm rõ end do thuộc vòng lặp nào và cho phép lệnh exit/cycle chỉ định chính xác vòng lặp bị tác động", "Tự động ghép hai vòng lặp thành một", "Bắt buộc phải khai báo kiểu integer"], 1, "Ví dụ exit search_loop có thể thoát thẳng ra khỏi cả hai vòng lặp lồng nhau cùng lúc."],
+      [4, "Khi nào nên sử dụng vòng lặp điều khiển bằng điều kiện (do while) thay vì vòng lặp do biến đếm?", ["Khi đã biết chính xác số lần lặp ngay từ đầu", "Khi chưa biết trước số lần lặp mà quá trình lặp phụ thuộc vào một điều kiện logic", "Khi muốn biến đếm tự động tăng thêm 1", "Khi cần duyệt một mảng có đúng 5 phần tử"], 1, "do while rất phù hợp khi tiếp tục lặp chừng nào một điều kiện hội tụ hay điều kiện kiểm tra còn thỏa mãn."],
+      [4, "Nếu điều kiện của vòng lặp do while (condition) bị sai ngay từ trước khi bước vào vòng lặp, phần thân vòng lặp chạy bao nhiêu lần?", ["1 lần", "0 lần (không chạy lần nào)", "Vô hạn lần", "Báo lỗi thời gian chạy"], 1, "do while kiểm tra điều kiện trước mỗi lần lặp; nếu sai ngay từ đầu thì thân vòng lặp bị bỏ qua hoàn toàn."],
+      [4, "Tại sao quên cập nhật biến điều kiện bên trong thân vòng lặp do while lại rất nguy hiểm?", ["Vì trình biên dịch sẽ tự động xóa biến đó", "Vì do while không tự động cập nhật biến, dẫn đến điều kiện luôn đúng và tạo ra vòng lặp vô hạn", "Vì vòng lặp sẽ dừng lại sau 1 lần chạy", "Vì biến điều kiện sẽ tự biến thành số âm"], 1, "Khác với vòng lặp do biến đếm, người lập trình phải tự viết lệnh cập nhật (như count = count + 1) trong do while."],
+      [4, "Vòng lặp do không giới hạn (dạng do ... end do không có biến đếm hay while) thường hữu ích nhất trong tình huống nào?", ["Khi điều kiện dừng được kiểm tra tự nhiên nhất ở giữa hoặc ở cuối thân vòng lặp (kết hợp với if (...) exit)", "Khi muốn chương trình chạy mãi không bao giờ dừng", "Khi không muốn dùng câu lệnh if", "Khi chỉ cần chạy đúng 1 lần"], 0, "Vòng lặp do không giới hạn kết hợp if (...) exit rất phổ biến trong kiểm tra nhập liệu lặp lại và đọc tệp."],
+      [4, "Câu lệnh exit bên trong một vòng lặp có tác dụng gì?", ["Kết thúc toàn bộ chương trình giống error stop", "Kết thúc vòng lặp hiện tại ngay lập tức và chuyển sang câu lệnh đầu tiên sau end do", "Chỉ bỏ qua 1 lần lặp hiện tại và chạy tiếp lần lặp sau", "Quay lại dòng đầu tiên của chương trình"], 1, "exit thoát hẳn khỏi vòng lặp đang chứa nó (hoặc vòng lặp có tên được chỉ định)."],
+      [4, "Câu lệnh cycle bên trong một vòng lặp có tác dụng gì?", ["Thoát hẳn khỏi vòng lặp", "Bỏ qua các câu lệnh còn lại trong lần lặp hiện tại và bắt đầu ngay lần lặp tiếp theo", "Lặp lại lần lặp hiện tại với cùng giá trị biến đếm", "Tạm dừng chương trình chờ nhấn phím"], 1, "Ví dụ khi duyệt số nguyên 1..10, gặp số chẵn gọi cycle sẽ bỏ qua lệnh in và nhảy sang số tiếp theo."],
+      [4, "Trong hai vòng lặp lồng nhau, nếu bên trong vòng lặp trong có lệnh exit (không ghi tên cấu trúc), vòng lặp nào sẽ kết thúc?", ["Cả hai vòng lặp cùng kết thúc", "Chỉ có vòng lặp bên trong kết thúc; vòng lặp bên ngoài vẫn tiếp tục", "Chỉ có vòng lặp bên ngoài kết thúc", "Gây lỗi biên dịch vì thiếu tên cấu trúc"], 1, "exit không kèm tên chỉ thoát vòng lặp gần nhất chứa nó; muốn thoát cả vòng ngoài phải đặt tên cấu trúc và dùng exit ten_vong_ngoai."],
+      [4, "Hàm nội tại mod(i, 2) được sử dụng trong ví dụ về cycle của Chương 4 trả về giá trị gì?", ["Thương nguyên của phép chia i cho 2", "Số dư sau khi chia số nguyên i cho 2", "Giá trị tuyệt đối của i", "Bình phương của i"], 1, "mod(i, 2) == 0 dùng để nhận diện số chẵn; khác 0 là số lẻ."],
+      [4, "Trong vòng lặp kiểm tra tính hợp lệ dữ liệu đầu vào (yêu cầu nhập lại khi nhập sai), hai câu lệnh cycle và exit đóng vai trò gì?", ["Gặp dữ liệu không hợp lệ thì dùng cycle để yêu cầu nhập lại; chỉ dùng exit khi đã nhận được dữ liệu hợp lệ", "Gặp dữ liệu sai thì dùng exit; gặp dữ liệu đúng thì dùng cycle", "Cả hai đều dùng để dừng chương trình", "Không cần dùng cả hai câu lệnh này"], 0, "cycle giúp quay ngay lại đầu vòng lặp hỏi lại người dùng mà không chạy xuống phần thoát exit."],
+      [4, "Biến tích lũy (accumulator) dùng để xây dựng tổng hoặc tích qua nhiều lần lặp có yêu cầu bắt buộc nào trước khi vào vòng lặp?", ["Phải khai báo với thuộc tính parameter", "Bắt buộc phải được khởi tạo một giá trị ban đầu phù hợp trước khi vào vòng lặp", "Phải in giá trị của nó ra màn hình trước", "Không cần khởi tạo vì Fortran tự đặt về 0"], 1, "Nếu quên khởi tạo, biến tích lũy chứa giá trị rác dẫn đến toàn bộ tổng/tích tính ra bị sai."],
+      [4, "Giá trị khởi tạo thông thường cho biến tích lũy tính tổng và biến tích lũy tính tích lần lượt là gì?", ["Tổng khởi tạo bằng 1, tích khởi tạo bằng 0", "Tổng khởi tạo bằng 0, tích khởi tạo bằng 1", "Cả hai đều khởi tạo bằng 0", "Cả hai đều khởi tạo bằng 1"], 1, "Nếu khởi tạo biến tích bằng 0 thì mọi phép nhân về sau đều cho kết quả bằng 0."],
+      [4, "Khi tính giai thừa N! bằng biến tích lũy kiểu số nguyên (integer), hiện tượng nào rất dễ xảy ra khi N tăng lên?", ["Chia cho 0", "Tràn số nguyên (integer overflow) do kết quả vượt quá phạm vi biểu diễn của kiểu số nguyên", "Mất phần thập phân", "Vòng lặp chạy vô hạn"], 1, "Tích các số nguyên tăng rất nhanh và dễ bị tràn số mà trình biên dịch không nhất thiết báo lỗi lúc chạy."],
+      [4, "Trong tính toán số, thuật toán lặp (iterative algorithm) hoạt động theo nguyên tắc nào?", ["Tính trực tiếp nghiệm chính xác chỉ trong 1 công thức không cần lặp", "Bắt đầu từ một xấp xỉ ban đầu và cải thiện lặp đi lặp lại dựa trên thông tin ở bước trước cho đến khi hội tụ", "Thử các số ngẫu nhiên hoàn toàn độc lập nhau", "Chỉ áp dụng cho các số nguyên dương"], 1, "Dãy xấp xỉ tiến dần về giá trị giới hạn gọi là sự hội tụ (convergence)."],
+      [4, "Trong thuật toán lặp tìm nghiệm, vì sao chỉ kiểm tra lượng thay đổi nhỏ (|new - old| <= tol) đôi khi CHƯA ĐỦ chứng minh đã tìm đúng nghiệm?", ["Vì quá trình lặp có thể tiến rất chậm hoặc đình trệ do độ chính xác hữu hạn dù vẫn còn xa nghiệm; cần kiểm tra thêm phần dư (residual) khi có thể", "Vì phép trừ hai số thực luôn bằng 0", "Vì lượng thay đổi nhỏ nghĩa là thuật toán đang phân kỳ", "Vì phải kiểm tra new == old mới đúng"], 0, "Phần dư (residual) đo mức độ thỏa mãn phương trình gốc, kết hợp với lượng thay đổi tạo bằng chứng hội tụ vững chắc hơn."],
+      [4, "Hai thành phần thiết yếu mà mọi vòng lặp tính toán lặp an toàn cần có là gì?", ["Điều kiện hội tụ theo sai số cho phép (tolerance) và một giới hạn số lần lặp tối đa", "Chỉ cần kiểm tra bằng nhau tuyệt đối new == old", "Chỉ cần một câu lệnh print ở mỗi bước", "Chỉ cần một vòng lặp lồng nhau"], 0, "Giới hạn số lần lặp tối đa bảo vệ chương trình khỏi rơi vào vòng lặp vô hạn nếu thuật toán không hội tụ."],
+      [4, "Tại sao nên dùng một biến logic như converged để kiểm tra sau khi thoát khỏi vòng lặp lặp số học?", ["Để phân biệt và báo cáo rõ vòng lặp kết thúc do đã hội tụ hay do đã chạm giới hạn số lần lặp tối đa", "Để làm vòng lặp chạy nhanh hơn", "Để lưu giá trị nghiệm xấp xỉ", "Để thay thế cho sai số cho phép"], 0, "Chạm tới số lần lặp tối đa là thông tin tính toán quan trọng cần báo cáo rõ, không được âm thầm bỏ qua."],
+      [4, "Nếu một chương trình bị kẹt trong vòng lặp vô hạn khi đang chạy trên cửa sổ terminal, tổ hợp phím nào thường dùng để ngắt nó?", ["Ctrl+S", "Ctrl+C", "Ctrl+A", "Alt+Tab"], 1, "Ctrl+C ngắt lần thực thi hiện tại đang bị treo; sau đó người lập trình vẫn phải kiểm tra và sửa lỗi trong mã nguồn."],
+
+      // CHƯƠNG 5 (30 câu)
+      [5, "Mảng (array) trong Fortran là cấu trúc dữ liệu dùng để làm gì?", ["Lưu trữ một tập hợp các giá trị có cùng kiểu dữ liệu dưới một tên chung, truy cập từng phần tử qua chỉ số nguyên", "Lưu trữ nhiều giá trị khác kiểu dữ liệu (vừa số vừa chữ) trong cùng một biến", "Thay thế cho câu lệnh if-else", "Tự động ghi dữ liệu ra tệp ngoài"], 0, "Mảng giúp quản lý gọn gàng dãy thời điểm, các phép đo thực nghiệm hay bảng dữ liệu số."],
+      [5, "Trong tình huống nào việc lưu dữ liệu vào mảng là đặc biệt cần thiết so với đọc từng giá trị vào một biến đơn lẻ?", ["Khi chỉ cần in giá trị ra rồi bỏ đi ngay", "Khi cần giữ lại đồng thời tất cả các giá trị để duyệt lại nhiều lần (vd: tính trung bình trước rồi mới tính độ lệch từng phần tử)", "Khi bài toán chỉ có duy nhất 1 giá trị đo", "Khi muốn không cần dùng vòng lặp"], 1, "Để tính phương sai hay độ lệch chuẩn mẫu, chương trình cần giữ toàn bộ các phép đo sau khi đã tính xong trung bình."],
+      [5, "Hai cách khai báo mảng một chiều nào sau đây là tương đương nhau trong Fortran?", ["double precision :: a(5) và double precision, dimension(5) :: a", "double precision :: a(5) và double precision(len=5) :: a", "double precision :: a[5] và integer :: a(5)", "array(5) :: a và double precision :: a"], 0, "Có thể viết kích thước ngay sau tên mảng hoặc dùng thuộc tính dimension(5)."],
+      [5, "Thuật ngữ \"độ rộng chiều\" (extent) của một mảng một chiều có nghĩa là gì?", ["Giá trị lớn nhất lưu bên trong mảng", "Số lượng phần tử của mảng theo chiều đó", "Độ dài tên của biến mảng", "Chỉ số nhỏ nhất của mảng"], 1, "Ví dụ mảng temperature(5) có độ rộng chiều (extent) bằng 5."],
+      [5, "Tham số len (ví dụ len=20) dùng cho mục đích nào sau đây?", ["Chỉ định số lượng phần tử của mảng số nguyên", "Chỉ định độ dài tối đa của biến kiểu ký tự (character), KHÔNG dùng cho kích thước mảng số", "Chỉ định số chữ số thập phân của số thực", "Chỉ định số chiều của mảng"], 1, "Đừng nhầm lẫn len (độ dài chuỗi ký tự) với kích thước của mảng số."],
+      [5, "Khi khai báo double precision :: a(5) mà không ghi rõ cận dưới, chỉ số (index) hợp lệ của mảng a trong Fortran là gì?", ["Từ 0 đến 4", "Từ 1 đến 5", "Từ 0 đến 5", "Từ -2 đến 2"], 1, "Chỉ số đầu tiên mặc định của mảng Fortran là 1 (khác với một số ngôn ngữ như C/Python bắt đầu từ 0)."],
+      [5, "Mảng được khai báo là double precision :: position(0:10) có bao nhiêu phần tử và các chỉ số hợp lệ là gì?", ["10 phần tử, chỉ số từ 0 đến 9", "11 phần tử, chỉ số từ 0 đến 10", "10 phần tử, chỉ số từ 1 đến 10", "11 phần tử, chỉ số từ 1 đến 11"], 1, "Dấu hai chấm ngăn cách cận dưới (0) và cận trên (10), tạo ra tổng cộng 10 - 0 + 1 = 11 phần tử."],
+      [5, "Cặp dấu nào được giáo trình sử dụng cho bộ khởi tạo mảng (array constructor) hiện đại trong Fortran?", ["Cặp dấu ngoặc vuông [ ... ] (dạng cũ tương đương là (/ ... /))", "Cặp dấu ngoặc nhọn { ... }", "Cặp dấu nháy đơn ' ... '", "Cặp dấu góc < ... >"], 0, "Ví dụ voltage = [1.2d0, 1.4d0, 1.3d0, 1.5d0]; số lượng và kiểu phần tử phải khớp khai báo."],
+      [5, "Các hàm nội tại size(a), lbound(a, 1) và ubound(a, 1) lần lượt trả về thông tin gì cho mảng một chiều a?", ["Số lượng phần tử, cận chỉ số dưới và cận chỉ số trên của chiều thứ nhất", "Giá trị lớn nhất, giá trị nhỏ nhất và tổng của mảng", "Kích thước bộ nhớ (byte), phần tử đầu và phần tử cuối", "Số chiều, số hàng và số cột"], 0, "Truy vấn cận trực tiếp bằng lbound/ubound giúp vòng lặp luôn khớp với mảng ngay cả khi cận dưới khác 1."],
+      [5, "Đối với mảng position(0:10), kết quả của size(position) và ubound(position, 1) lần lượt là bao nhiêu?", ["10 và 10", "11 và 10", "11 và 11", "10 và 11"], 1, "Một lỗi thường gặp là nhầm lẫn số lượng phần tử (size = 11) với chỉ số cuối cùng (ubound = 10)."],
+      [5, "Lỗi truy cập vượt cận mảng (out-of-bounds access, vd: đọc a(6) khi mảng chỉ có 5 phần tử từ 1..5) có thể được phát hiện khi chạy bằng cờ biên dịch nào của gfortran?", ["-o all", "-fcheck=all", "-no-warn", "-std=only"], 1, "Cờ -fcheck=all yêu cầu trình biên dịch chèn mã kiểm tra chỉ số mảng trong thời gian chạy."],
+      [5, "Phát biểu nào sau đây là ĐÚNG về kiểu dữ liệu của các phần tử trong cùng một mảng Fortran?", ["Một mảng có thể lưu xen kẽ số nguyên ở vị trí lẻ và số thực ở vị trí chẵn", "Tất cả các phần tử của cùng một mảng bắt buộc có chung một kiểu dữ liệu duy nhất", "Mảng chỉ có thể chứa số thực", "Mảng chỉ có thể chứa số nguyên"], 1, "Mảng integer chỉ chứa số nguyên; mảng double precision chỉ chứa số thực độ chính xác kép."],
+      [5, "Cho mảng readings = [2.0d0, 3.0d0, 5.0d0, 7.0d0, 11.0d0, 13.0d0]. Hai lát cắt mảng readings(2:4) và readings(1:6:2) lần lượt chọn ra những giá trị nào?", ["[3, 5, 7] và [2, 5, 11]", "[2, 3, 5] và [3, 7, 13]", "[3, 5] và [2, 13]", "[5, 7, 11] và [2, 3, 5]"], 0, "2:4 chọn các chỉ số 2, 3, 4; còn 1:6:2 chọn từ 1 đến 6 với bước nhảy 2 (chỉ số 1, 3, 5)."],
+      [5, "Ngay sau khi khai báo một mảng hoặc gọi lệnh allocate cấp phát mảng, giá trị các phần tử bên trong như thế nào?", ["Tự động được khởi tạo bằng 0.0d0", "Chưa được khởi tạo giá trị có ý nghĩa; phải gán giá trị trước khi đọc để tính toán", "Tự động chứa các chỉ số 1, 2, 3...", "Tự động bằng 1.0d0"], 1, "Khai báo hay cấp phát chỉ dành sẵn bộ nhớ chứ không tự động đặt phần tử về 0."],
+      [5, "Để gán giá trị 0.0d0 cho TẤT CẢ các phần tử của mảng readings(5) chỉ bằng một câu lệnh, ta viết thế nào?", ["readings(1) = 0.0d0", "readings = 0.0d0", "readings(5) = 0.0d0", "allocate(readings = 0.0d0)"], 1, "Phép gán toàn mảng readings = 0.0d0 đặt mọi phần tử bằng 0; còn readings(1) = 0.0d0 chỉ đổi phần tử đầu tiên."],
+      [5, "Khi nào nên khai báo mảng cấp phát động (allocatable array, dạng double precision, allocatable :: a(:))?", ["Khi kích thước mảng chỉ được xác định tại thời gian chạy (từ người dùng nhập hoặc đọc tệp)", "Khi đã biết chắc kích thước cố định bằng 5 ngay lúc viết mã", "Khi muốn mảng tự động tính trung bình", "Khi muốn mảng không chiếm bộ nhớ RAM"], 0, "Dấu hai chấm (:) cho biết mảng một chiều nhưng cận sẽ được thiết lập sau bằng lệnh allocate."],
+      [5, "Hai câu lệnh dùng để cấp phát bộ nhớ và giải phóng bộ nhớ cho mảng cấp phát động là gì?", ["create và delete", "allocate và deallocate", "open và close", "start và stop"], 1, "allocate tạo vùng nhớ theo kích thước yêu cầu; deallocate giải phóng vùng nhớ khi không còn dùng nữa."],
+      [5, "Trong câu lệnh allocate(a(n), stat=st, errmsg=msg), giá trị nào của st cho biết việc cấp phát đã thành công?", ["st == 0", "st == 1", "st > 0", "st < 0"], 0, "Trạng thái stat == 0 nghĩa là cấp phát thành công; nếu khác 0 thì tuyệt đối không được truy cập mảng và nên dừng an toàn."],
+      [5, "Phép toán trên toàn mảng (như squared = length**2 hoặc speed = distance / time) hoạt động như thế nào?", ["Chỉ áp dụng cho phần tử đầu tiên của mảng", "Áp dụng phép toán cho từng phần tử (hoặc từng cặp phần tử tương ứng) mà không cần viết vòng lặp tường minh", "Tự động cộng dồn tất cả các phần tử thành một số vô hướng", "Chỉ dùng được cho mảng có đúng 3 phần tử"], 1, "Fortran hỗ trợ mạnh mẽ các biểu thức toàn mảng giúp mã nguồn ngắn gọn và gần với ký hiệu toán học."],
+      [5, "Điều kiện bắt buộc để thực hiện phép toán giữa hai mảng (như a + b hoặc distance / time) là gì?", ["Hai mảng phải có cùng hình dạng (shape) tương thích nhau", "Hai mảng phải có tổng số phần tử bằng nhau (không cần cùng số chiều)", "Hai mảng phải có cùng tên", "Một mảng phải là số nguyên, mảng kia là số thực"], 0, "Cộng mảng 3 phần tử với mảng 4 phần tử là lỗi hình dạng (shape error); ngoại lệ duy nhất là kết hợp mảng với một số vô hướng."],
+      [5, "Các hàm mảng nội tại sum(a), product(a), minval(a) và maxval(a) lần lượt trả về gì?", ["Tổng, tích, giá trị nhỏ nhất và giá trị lớn nhất của các phần tử trong mảng a", "Số phần tử, cận dưới, cận trên và trung bình của mảng a", "Các vị trí chỉ số của mảng a", "Mảng mới có kích thước gấp đôi mảng a"], 0, "Các hàm này giúp tóm tắt dữ liệu mảng nhanh gọn và cũng có thể áp dụng trên một lát cắt mảng."],
+      [5, "Biểu thức count(voltage > 1.3d0) thực hiện chức năng gì?", ["Tính tổng các giá trị điện áp lớn hơn 1.3", "Đếm số lượng phần tử trong mảng voltage thỏa mãn lớn hơn 1.3", "Trả về giá trị lớn nhất trong mảng", "Trả về tổng số phần tử của mảng voltage"], 1, "voltage > 1.3d0 tạo ra một mảng logic (.true./.false.) và count() đếm số phần tử .true.."],
+      [5, "Cho mảng hai chiều displacement(1:3, 0:4). Các hàm size(displacement), size(displacement, 1) và size(displacement, 2) lần lượt trả về bao nhiêu?", ["12, 3, 4", "15, 3, 5", "15, 5, 3", "8, 3, 5"], 1, "Chiều 1 có 3 phần tử (1..3), chiều 2 có 5 phần tử (0..4), tổng số phần tử là 3 × 5 = 15."],
+      [5, "Cho mảng hai chiều temperature(3, 4) với chỉ số 1 là vị trí, chỉ số 2 là thời điểm. Lát cắt temperature(2, :) và temperature(:, 3) lần lượt biểu diễn gì?", ["Tất cả thời điểm tại vị trí 2 (4 phần tử); và tất cả vị trí tại thời điểm 3 (3 phần tử)", "Tất cả vị trí tại thời điểm 2; và tất cả thời điểm tại vị trí 3", "Chỉ một phần tử duy nhất ở hàng 2 cột 3", "Toàn bộ 12 phần tử của mảng"], 0, "Dấu : chọn toàn bộ các chỉ số hợp lệ theo chiều tương ứng."],
+      [5, "Fortran lưu trữ các phần tử của mảng nhiều chiều trong bộ nhớ theo thứ tự nào?", ["Theo hàng (row-major: chỉ số cuối biến thiên nhanh nhất)", "Theo cột (column-major: chỉ số thứ nhất biến thiên nhanh nhất)", "Theo đường chéo chính", "Theo thứ tự ngẫu nhiên"], 1, "Ví dụ với matrix(2,3), thứ tự trong bộ nhớ là (1,1), (2,1), (1,2), (2,2), (1,3), (2,3)."],
+      [5, "Dựa trên thứ tự lưu trữ cột của Fortran, nguyên tắc tối ưu hiệu năng vòng lặp lồng nhau khi duyệt toàn bộ mảng nhiều chiều là gì?", ["Đặt vòng lặp duyệt theo chỉ số thứ nhất ở trong cùng để truy cập liên tiếp các ô nhớ cạnh nhau (tận dụng bộ nhớ đệm cache)", "Đặt vòng lặp duyệt theo chỉ số cuối cùng ở trong cùng", "Luôn dùng vòng lặp do while thay vì do", "Thứ tự vòng lặp ảnh hưởng làm sai kết quả số học"], 0, "Cả hai thứ tự đều cho cùng kết quả số học, nhưng đặt chỉ số thứ nhất ở vòng trong tận dụng hiệu quả các dòng bộ nhớ đệm (cache lines)."],
+      [5, "Khi tạo ma trận 2×3 bằng reshape([1, 4, 2, 5, 3, 6], [2, 3]), các phần tử nguồn được điền vào ma trận theo thứ tự nào?", ["Điền đầy từng hàng một (hàng 1 là 1, 4, 2)", "Điền đầy từng cột một theo thứ tự phần tử mảng của Fortran (cột 1 là 1, 4; cột 2 là 2, 5; cột 3 là 3, 6)", "Điền từ phải sang trái", "Điền từ hàng dưới lên hàng trên"], 1, "Vì Fortran lưu theo cột, reshape lấp đầy cột 1 trước rồi mới đến cột 2, cột 3."],
+      [5, "Trong câu lệnh in một hàng ma trận write (*, '(*(F8.2))') matrix(row, :), ký hiệu dấu hoa thị trong '(*(F8.2))' có ý nghĩa gì?", ["In ra dấu hoa thị trước mỗi số", "Lặp lại bộ mô tả (F8.2) không giới hạn số lần cho đến khi in hết danh sách phần tử", "Chỉ in tối đa 1 phần tử", "Chuyển sang xuất định hướng theo danh sách"], 1, "Định dạng lặp không giới hạn * giúp in trọn vẹn cả hàng bất kể ma trận có bao nhiêu cột."],
+      [5, "Với hai ma trận vuông A và B cùng kích thước, sự khác biệt giữa A * B, matmul(A, B) và transpose(A) là gì?", ["A * B nhân từng phần tử tương ứng; matmul(A, B) thực hiện tích ma trận toán học; transpose(A) chuyển vị ma trận", "A * B và matmul(A, B) đều là tích ma trận toán học", "A * B là tích ma trận; matmul(A, B) nhân từng phần tử", "transpose(A) tính định thức của ma trận"], 0, "Toán tử * trên mảng luôn tác động từng phần tử (element-by-element); nhân ma trận toán học bắt buộc dùng matmul."],
+      [5, "Trong chương trình phân tích dữ liệu đo ở Chương 5, độ lệch chuẩn mẫu s có mẫu số N - 1 (với N >= 2) phản ánh điều gì?", ["Phản ánh mức độ phân tán (trải rộng) của các phép đo quanh giá trị trung bình; tự nó không đảm bảo không có sai số hệ thống", "Chứng minh chắc chắn giá trị trung bình trùng với giá trị vật lý thực", "Cho biết số lượng phép đo bị nhập sai", "Luôn bằng 0 khi có từ 2 phép đo trở lên"], 0, "Độ lệch chuẩn nhỏ chỉ cho thấy các lần đo tụ gần nhau (độ chụm cao), chưa loại trừ được sai số hệ thống."],
+
+      // CHƯƠNG 6 (30 câu)
+      [6, "Lợi ích chính của việc lưu dữ liệu đầu vào và kết quả đầu ra ở các tệp ngoài tách biệt với mã nguồn là gì?", ["Lưu dữ liệu một lần dùng lại nhiều lần, xử lý lượng dữ liệu lớn và dễ so sánh nhiều chương trình trên cùng một bộ dữ liệu", "Không cần phải biên dịch chương trình nữa", "Tự động tăng độ chính xác của phép tính số", "Không cần khai báo mảng nữa"], 0, "Tách riêng mã nguồn, tệp đầu vào và tệp đầu ra giúp thí nghiệm tính toán có tính lặp lại và dễ kiểm chứng."],
+      [6, "Chương 6 của giáo trình tập trung làm việc với loại tệp nào?", ["Tệp nhị phân (binary files)", "Tệp văn bản thuần túy (plain text files) có thể mở xem và sửa bằng trình soạn thảo như Geany", "Tệp hình ảnh .png", "Tệp âm thanh .mp3"], 1, "Tệp văn bản thuần túy dễ kiểm tra trực tiếp bằng trình soạn thảo văn bản; tệp nhị phân nằm ngoài phạm vi học phần."],
+      [6, "Trong thuật ngữ của Fortran khi làm việc với tệp văn bản, một \"bản ghi\" (record) thường tương ứng với gì?", ["Một dòng văn bản dùng cho thao tác nhập hoặc xuất trong tệp", "Toàn bộ ổ đĩa chứa tệp", "Một chữ cái đơn lẻ trong tệp", "Tên của thư mục chứa tệp"], 0, "Mỗi dòng trong tệp văn bản (kể cả dòng trống) được xem là một bản ghi vật lý."],
+      [6, "Trong một tệp dữ liệu văn bản có nhiều cột (ví dụ cột thời gian và cột vị trí), quy tắc tổ chức dữ liệu là gì?", ["Mỗi hàng biểu diễn một lần quan sát; các giá trị cùng một cột phải có cùng ý nghĩa vật lý và cùng đơn vị đo trong toàn tệp", "Có thể đổi thứ tự cột tùy ý ở từng dòng", "Mỗi dòng có thể trộn lẫn số liệu và đơn vị chữ bên cạnh nhau", "Không cần biết trước số lượng cột trước khi đọc"], 0, "Chương trình phải biết trước cấu trúc định dạng (số cột, ý nghĩa và đơn vị từng cột) trước khi đọc tệp."],
+      [6, "Vì sao các giá trị số trong tệp dữ liệu (như periods.dat) không viết kèm chữ đơn vị (như '2.1 s') và dòng tiêu đề (header) cần xử lý thế nào?", ["Vì Fortran chuyển đổi bản ghi thành biến số nên chữ đơn vị sẽ gây lỗi; dòng tiêu đề chứa văn bản phải được đọc/xử lý riêng", "Vì tệp văn bản không gõ được chữ cái", "Vì Fortran tự động bỏ qua mọi chữ cái nằm sau con số", "Vì đơn vị không quan trọng khi lưu tệp"], 0, "Đơn vị nên ghi trong tên tệp, tài liệu mô tả hoặc dòng tiêu đề được chương trình tách riêng."],
+      [6, "Câu lệnh open trong Fortran thực hiện công việc gì?", ["Đọc ngay toàn bộ dữ liệu từ tệp vào mảng", "Thiết lập kết nối giữa một tệp ngoài và một số hiệu đơn vị tệp (unit number) bên trong chương trình", "Xóa tệp khỏi ổ cứng", "Tự động biên dịch tệp dữ liệu"], 1, "Mở tệp chưa đọc bất kỳ dữ liệu nào; nó chỉ thiết lập kết nối để các lệnh read/write/close sau đó sử dụng."],
+      [6, "Số hiệu đơn vị tệp (unit number) dùng để định danh tệp đang mở trong Fortran thuộc kiểu dữ liệu nào?", ["character", "integer", "double precision", "logical"], 1, "Unit number là một số nguyên, được lưu vào biến nguyên khi mở tệp bằng newunit=input_unit."],
+      [6, "Ưu điểm của bộ đặc tả newunit=input_unit (chuẩn Fortran 2008) so với cách cũ unit=20 là gì?", ["Tự động tạo thư mục nếu chưa có", "Yêu cầu Fortran tự động chọn một số hiệu đơn vị đang rảnh, tránh xung đột khi mở nhiều tệp hoặc gọi nhiều thủ tục", "Đọc tệp nhanh hơn gấp đôi", "Không cần dùng câu lệnh close sau đó"], 1, "newunit giúp người lập trình không phải tự theo dõi xem số hiệu đơn vị nào đã bị tệp khác chiếm dụng."],
+      [6, "Trong câu lệnh open, bộ đặc tả file='periods.dat' có ý nghĩa gì?", ["Đặt tên cho chương trình chính", "Chỉ định tên hoặc đường dẫn của tệp ngoài cần kết nối", "Chỉ định kiểu dữ liệu của các số trong tệp", "Chỉ định số dòng cần đọc"], 1, "file= nhận một biểu thức ký tự mô tả tên hoặc đường dẫn tệp."],
+      [6, "Khi mở một tệp dữ liệu đầu vào đã có sẵn chỉ để đọc, cặp bộ đặc tả nào là an toàn và chuẩn xác nhất?", ["status='replace', action='write'", "status='old', action='read'", "status='new', action='read'", "status='replace', action='readwrite'"], 1, "status='old' đảm bảo tệp phải tồn tại sẵn, và action='read' ngăn chương trình vô tình sửa đổi dữ liệu đầu vào."],
+      [6, "Bộ đặc tả status='new' khi mở tệp đầu ra hoạt động như thế nào?", ["Ghi đè lên tệp cũ nếu đã tồn tại", "Tạo một tệp hoàn toàn mới và báo lỗi nếu một tệp có cùng tên đã tồn tại sẵn", "Mở một tệp cũ chỉ để đọc", "Ghi tiếp vào cuối tệp đã có"], 1, "status='new' hữu ích khi bạn muốn chắc chắn không vô tình ghi đè làm mất kết quả cũ."],
+      [6, "Bộ đặc tả status='replace' khi mở tệp đầu ra có đặc điểm gì cần lưu ý?", ["Tạo tệp mới nếu chưa có, hoặc ghi đè xóa sạch toàn bộ nội dung trước đó nếu tệp cùng tên đã tồn tại", "Giữ nguyên nội dung cũ và ghi nối tiếp xuống dưới", "Báo lỗi nếu tệp đã tồn tại", "Chỉ dùng cho tệp đầu vào"], 0, "Nếu muốn giữ kết quả lần chạy trước, cần đổi tên tệp đầu ra trước khi chạy lại với status='replace'."],
+      [6, "Hậu quả gì xảy ra nếu bạn vô tình dùng status='replace' với tên của chính tệp dữ liệu đầu vào?", ["Chương trình tự động tạo bản sao lưu an toàn", "Dữ liệu đo gốc trong tệp đầu vào sẽ bị ghi đè và xóa mất", "Trình biên dịch báo lỗi cú pháp", "Tệp đầu vào được bảo vệ không thể ghi đè"], 1, "Luôn giữ tên tệp đầu vào và tên tệp đầu ra tách biệt nhau."],
+      [6, "Ba giá trị hợp lệ của bộ đặc tả action= trong câu lệnh open là gì?", ["'open', 'close', 'rewind'", "'read', 'write', 'readwrite'", "'old', 'new', 'replace'", "'in', 'out', 'inout'"], 1, "action quy định quyền thao tác trên tệp đang mở: chỉ đọc, chỉ ghi, hoặc vừa đọc vừa ghi."],
+      [6, "Mục đích của việc thêm iostat=file_status, iomsg=file_message vào các thao tác tệp (open, read, write, close) là gì?", ["Để chương trình phát hiện sự cố có kiểm soát, lấy thông điệp mô tả lỗi và dừng an toàn thay vì bị sập đột ngột", "Để tăng dung lượng lưu trữ của tệp", "Để bỏ qua mọi lỗi khi mở tệp", "Để tự động chuyển đổi định dạng tệp"], 0, "Khi file_status /= 0, file_message sẽ chứa lời giải thích từ trình biên dịch/hệ điều hành."],
+      [6, "Khi in thông điệp lỗi từ biến ký tự file_message (khai báo len=200), hàm nội tại trim(file_message) có tác dụng gì?", ["Chuyển toàn bộ thông điệp sang chữ in hoa", "Loại bỏ các khoảng trắng dư thừa ở cuối chuỗi ký tự", "Cắt bỏ 10 ký tự đầu tiên", "Dịch thông điệp sang tiếng Việt"], 1, "Biến character độ dài cố định luôn được đệm khoảng trắng phía sau; trim() giúp cắt bỏ chúng khi hiển thị."],
+      [6, "Theo giới thiệu ở Chương 6, bộ đặc tả position='append' trong lệnh open dùng cho mục đích chuyên biệt nào?", ["Xóa sạch nội dung tệp cũ", "Bắt đầu ghi nối tiếp vào cuối một tệp đã có sẵn", "Đọc tệp từ dòng cuối ngược lên dòng đầu", "Mở tệp ở chế độ nhị phân"], 1, "position='append' ghi thêm vào cuối tệp; ngoài ra còn có form='unformatted' (phi văn bản) và access='stream'."],
+      [6, "Tại sao việc đóng tệp tường minh bằng lệnh close(output_unit) lại đặc biệt quan trọng đối với tệp đầu ra?", ["Vì giúp ngắt kết nối, giải phóng số hiệu đơn vị và hoàn tất mọi thao tác ghi còn đang chờ xử lý tại thời điểm xác định", "Vì nếu không có lệnh close sẽ không biên dịch được", "Vì lệnh close tự động sắp xếp dữ liệu theo thứ tự tăng dần", "Vì lệnh close tự động in nội dung tệp lên màn hình"], 0, "Đóng tệp đầu ra tường minh (và kiểm tra iostat nếu cần) đảm bảo kết quả quan trọng không bị thiếu nội dung."],
+      [6, "Sự khác biệt giữa read(*, *) x và read(input_unit, *) x là gì?", ["read(*, *) đọc từ bàn phím; read(input_unit, *) đọc từ tệp đang mở được gắn với input_unit", "read(*, *) đọc từ tệp; read(input_unit, *) đọc từ bàn phím", "Cả hai đều đọc từ bàn phím", "Cả hai đều ghi dữ liệu ra màn hình"], 0, "Thay dấu * ở vị trí unit bằng biến đơn vị tệp giúp chuyển thao tác nhập từ bàn phím sang tệp ngoài."],
+      [6, "Khi chương trình chỉ dùng write(output_unit, ...) để ghi kết quả, tại sao trên màn hình terminal không hiển thị bảng kết quả đó?", ["Vì chương trình đã bị lỗi thời gian chạy", "Vì kết quả đã được ghi vào tệp gắn với output_unit thay vì gửi ra màn hình (*); cần mở tệp kết quả để xem", "Vì thiếu lệnh rewind", "Vì quên dùng advance='no'"], 1, "Đây là nhầm lẫn phổ biến: dữ liệu đã được lưu an toàn vào tệp văn bản chứ không biến mất."],
+      [6, "Sau khi mở tệp và thực hiện lệnh read đầu tiên, lệnh read thứ hai trên cùng đơn vị tệp đó sẽ đọc phần nào của tệp?", ["Đọc lại bản ghi đầu tiên một lần nữa", "Tiếp tục đọc từ bản ghi kế tiếp", "Nhảy thẳng xuống bản ghi cuối cùng", "Đóng tệp tự động"], 1, "Đọc tệp văn bản tuần tự sẽ tự động tiến dần từng bản ghi từ đầu đến cuối tệp."],
+      [6, "Hằng số nguyên có tên iostat_end dùng để nhận diện điều kiện kết thúc tệp được cung cấp bởi mô-đun nội tại chuẩn nào?", ["iso_fortran_env", "statistics_module", "fortran_files", "math_env"], 0, "Câu lệnh chuẩn: use, intrinsic :: iso_fortran_env, only: iostat_end."],
+      [6, "Trong câu lệnh use, intrinsic :: iso_fortran_env, only: iostat_end, từ khóa intrinsic và mệnh đề only: lần lượt có ý nghĩa gì?", ["intrinsic chỉ đây là mô-đun chuẩn có sẵn của Fortran; only: chỉ nhập duy nhất tên iostat_end", "intrinsic chỉ mô-đun do sinh viên tự viết; only: cấm dùng các biến khác", "intrinsic bắt buộc mở tệp; only: chỉ đọc 1 dòng", "Cả hai từ khóa đều là chú thích không có tác dụng"], 0, "Dùng iostat_end giúp mã nguồn rõ ràng và có tính khả chuyển cao hơn so với tự đoán một con số âm cụ thể."],
+      [6, "Tại sao khi đọc tệp trong vòng lặp, ta phải kiểm tra riêng if (file_status == iostat_end) exit trước khi kiểm tra if (file_status /= 0)?", ["Để phân biệt việc kết thúc tệp bình thường (dừng vòng lặp) với lỗi dữ liệu không hợp lệ (báo lỗi và dừng chương trình)", "Để bỏ qua tất cả các lỗi nhập dữ liệu", "Vì iostat_end luôn bằng 0", "Để đọc thêm một dòng nữa sau khi hết tệp"], 0, "Nếu chỉ kiểm tra file_status /= 0 sẽ đánh đồng tình huống hết tệp bình thường với dữ liệu bị hỏng."],
+      [6, "Câu lệnh rewind(input_unit) có tác dụng gì trong quá trình đọc tệp?", ["Đóng tệp và xóa tệp", "Đưa vị trí con trỏ tệp quay trở lại trước bản ghi đầu tiên mà không cần đóng và mở lại tệp", "Nhảy tới cuối tệp", "Đảo ngược thứ tự các dòng trong tệp"], 1, "rewind là bước then chốt giữa lượt đọc thứ nhất (đếm) và lượt đọc thứ hai (lưu vào mảng)."],
+      [6, "Quy trình \"đọc hai lượt\" để nạp một tệp có số lượng bản ghi chưa biết trước vào mảng cấp phát động diễn ra theo thứ tự nào?", ["Lượt 1 quét đếm và kiểm tra hợp lệ → rewind về đầu tệp → allocate mảng đúng kích thước → Lượt 2 đọc lưu vào mảng", "allocate mảng kích thước bất kỳ → Lượt 1 đọc → rewind → deallocate", "rewind → Lượt 1 đọc → Lượt 2 đếm → allocate", "Lượt 1 đọc một nửa → Lượt 2 đọc nửa còn lại"], 0, "Cách làm này cấp phát chính xác đúng lượng bộ nhớ cần thiết mà không cần ghi trước số dòng ở đầu tệp."],
+      [6, "Trong Chương 6, kỹ thuật đọc từng dòng vào chuỗi line bằng định dạng '(A)' rồi mới dùng read(line, *, ...) (internal read) nhằm giải quyết vấn đề gì?", ["Ngăn việc đọc định hướng theo danh sách trực tiếp âm thầm bỏ qua dòng trống và nhảy sang lấy số ở dòng kế tiếp", "Giúp đọc được tệp nhị phân", "Giúp bỏ qua việc kiểm tra iostat", "Giúp chương trình không cần dùng lệnh open"], 0, "Đọc hai bước qua biến chuỗi line bảo toàn nguyên tắc mỗi bản ghi vật lý chứa đúng một phép đo và phát hiện được dòng trống/lỗi."],
+      [6, "Khi nào nên chọn chiến lược quét toàn bộ tệp (báo mọi dòng lỗi) và khi nào nên chọn chiến lược dừng nhanh (fail-fast)?", ["Quét toàn bộ tệp phù hợp tệp thực nghiệm nhỏ (báo hết lỗi trong 1 lần chạy); dừng nhanh (fail-fast) phù hợp tệp rất lớn để tránh lãng phí thời gian", "Luôn phải quét toàn bộ tệp bất kể kích thước", "Luôn phải bỏ qua dòng lỗi và tính tiếp", "Hai chiến lược là giống nhau"], 0, "Với tệp hàng triệu dòng, tiếp tục quét sau khi đã biết dữ liệu lỗi ngay đầu tệp sẽ gây tốn thời gian không cần thiết."],
+      [6, "Khi chương trình mở tệp bằng đường dẫn tương đối như 'data/periods.dat', đường dẫn này được hiểu tính từ thư mục nào?", ["Từ thư mục chứa tệp mã nguồn .f90", "Từ thư mục làm việc hiện tại (working directory) nơi tệp thực thi được khởi chạy", "Từ thư mục cài đặt Geany", "Từ ổ đĩa C:\\"], 1, "Nếu chạy tệp thực thi từ sai thư mục làm việc, chương trình sẽ báo không tìm thấy tệp dữ liệu."],
+      [6, "Ký tự phân cách thư mục nào trong đường dẫn tệp Fortran có thể sử dụng được trên cả Linux và Windows?", ["Dấu gạch chéo xuôi (/)", "Dấu hai chấm (:)", "Dấu chấm phẩy (;)", "Dấu hoa thị (*)"], 0, "Ví dụ 'data/periods.dat' hoạt động tốt trên cả Linux và Windows (tránh khoảng trắng và dấu tiếng Việt trong đường dẫn)."],
+
+      // CHƯƠNG 7 (30 câu)
+      [7, "Một thủ tục (procedure) trong Fortran được hiểu là gì?", ["Một đơn vị chương trình nhỏ hơn, được đặt tên và thực hiện một tác vụ được xác định rõ ràng", "Một kiểu dữ liệu mới thay cho số thực", "Một công cụ vẽ đồ thị", "Một câu lệnh dùng để mở tệp"], 0, "Thủ tục giúp tách các chi tiết cài đặt ra khỏi luồng tổng thể của chương trình chính."],
+      [7, "Lợi ích nào sau đây là ĐÚNG khi chia một chương trình lớn thành các thủ tục nhỏ?", ["Tái sử dụng mã lệnh, dễ kiểm thử độc lập từng tác vụ và chỉ cần sửa công thức ở một nơi duy nhất", "Không cần dùng implicit none trong các thủ tục nữa", "Loại bỏ hoàn toàn sai số làm tròn số học", "Giảm số lượng câu lệnh xuống còn 1 dòng"], 0, "Thủ tục còn giúp tên gọi tự thuyết minh cho quy trình tính toán của chương trình chính."],
+      [7, "Hai loại thủ tục chính trong ngôn ngữ Fortran là gì?", ["Vòng lặp (loop) và Rẽ nhánh (branch)", "Hàm (function) và Chương trình con (subroutine)", "Biến (variable) và Hằng số (constant)", "Tệp (file) và Mảng (array)"], 1, "Function và subroutine là hai khối xây dựng cốt lõi để tổ chức chương trình Fortran."],
+      [7, "Cách gọi một hàm (function) hợp lệ trong Fortran là gì?", ["Dùng từ khóa call ở đầu câu lệnh", "Gọi trực tiếp ngay bên trong một biểu thức (ví dụ y = calculate_frequency(period))", "Khai báo lại hàm ở phần thực thi", "Chỉ có thể gọi bằng lệnh print"], 1, "Sử dụng từ khóa call với một hàm là lỗi cú pháp; hàm luôn trả về giá trị trong biểu thức."],
+      [7, "Cách gọi một chương trình con (subroutine) hợp lệ trong Fortran là gì?", ["Đặt tên chương trình con ở vế phải của phép gán", "Sử dụng câu lệnh bắt đầu bằng từ khóa call (ví dụ call calculate_statistics(...))", "Dùng câu lệnh use ngay tại chỗ gọi", "Chỉ cần viết tên chương trình con mà không cần call"], 1, "Từ khóa call là bắt buộc khi gọi thực thi một subroutine."],
+      [7, "Theo hướng dẫn thiết kế trong Chương 7, khi nào nên chọn subroutine thay vì function?", ["Khi tác vụ cần tính và trả về duy nhất một giá trị số", "Khi tác vụ trả về nhiều kết quả cùng lúc hoặc thực hiện một hành động như đọc/ghi tệp", "Khi tác vụ không có biến cục bộ", "Khi tác vụ chỉ gồm 1 phép cộng"], 1, "Ví dụ: read_periods, write_results và calculate_statistics (trả về cả trung bình và độ lệch chuẩn) đều viết dạng subroutine."],
+      [7, "Một hàm (function) trong Fortran có thể trả về những kiểu dữ liệu nào?", ["Chỉ trả về kiểu double precision", "Chỉ trả về kiểu integer", "Có thể trả về kiểu số, kiểu logical, kiểu character hoặc kiểu dữ liệu phù hợp khác", "Không thể trả về giá trị nào"], 2, "Kết quả trả về của hàm không bị giới hạn chỉ ở giá trị số."],
+      [7, "Nguyên tắc thiết kế tốt đối với một hàm (function) trong lập trình khoa học là gì?", ["Chỉ nên tính toán kết quả từ các đối số nhận vào mà không làm thay đổi ngoài dự kiến các phần khác của chương trình", "Nên tự ý sửa đổi trực tiếp mọi biến của chương trình chính", "Nên luôn chứa câu lệnh error stop ở cuối hàm", "Không nên nhận bất kỳ đối số nào"], 0, "Hàm không gây tác dụng phụ ngoài dự kiến giúp biểu thức gọi hàm an toàn và dễ suy luận."],
+      [7, "Trong chương trình có thủ tục nội bộ (internal procedure), câu lệnh contains được đặt ở vị trí nào?", ["Ngay sau câu lệnh program, trước implicit none", "Ngăn cách giữa phần câu lệnh thực thi của chương trình chính (ở trên) và phần định nghĩa các thủ tục nội bộ (ở dưới, trước end program)", "Ở phía sau câu lệnh end program", "Ở giữa hai câu lệnh khai báo biến"], 1, "Mọi câu lệnh thực thi của chương trình chính bắt buộc phải nằm trước contains."],
+      [7, "Nếu một chương trình chính có 4 thủ tục nội bộ (2 hàm và 2 chương trình con), cần viết bao nhiêu câu lệnh contains?", ["4 câu lệnh contains (mỗi thủ tục một lệnh)", "Chỉ duy nhất 1 câu lệnh contains, tất cả các thủ tục nội bộ đều đứng sau nó", "2 câu lệnh contains (1 cho hàm, 1 cho chương trình con)", "Không cần câu lệnh contains"], 1, "Chỉ cần một từ khóa contains duy nhất đánh dấu bắt đầu phần thủ tục nội bộ."],
+      [7, "Khi chương trình chính chạy xong câu lệnh thực thi cuối cùng ngay trước contains, điều gì xảy ra tiếp theo?", ["Chương trình tự động chạy tràn xuống thực thi lần lượt từng hàm và chương trình con phía dưới", "Chương trình kết thúc bình thường; các thủ tục sau contains chỉ chạy khi được gọi tường minh", "Chương trình quay ngược lại dòng đầu tiên", "Chương trình báo lỗi vì thiếu lệnh stop"], 1, "Định nghĩa thủ tục sau contains không tự động chạy nếu không có lời gọi tới nó."],
+      [7, "Một thủ tục nội bộ có được phép gọi một thủ tục nội bộ khác nằm trong cùng chương trình không?", ["Không, chỉ chương trình chính mới được gọi thủ tục", "Có, ví dụ hàm sample_deviation_of có thể gọi hàm mean_of để tránh viết lặp công thức", "Chỉ khi đặt chúng trong hai tệp khác nhau", "Chỉ hàm mới gọi được chương trình con"], 1, "Việc kết hợp các thủ tục nhỏ để xây dựng phép tính lớn hơn là cách tổ chức mã rất hiệu quả."],
+      [7, "Trong dòng tiêu đề function calculate_frequency(period_value) result(frequency), mệnh đề result(frequency) có tác dụng gì?", ["Đặt tên tường minh cho biến cục bộ bên trong hàm dùng để lưu giá trị trả về", "Khai báo thêm một đối số đầu vào thứ hai", "Tự động in biến frequency ra màn hình", "Đặt tên cho tệp kết quả đầu ra"], 0, "Mệnh đề result(...) tách biệt tên biến kết quả với tên hàm, giúp mã nguồn rõ ràng hơn."],
+      [7, "Sự khác biệt giữa đối số thực sự (actual argument) và đối số hình thức (dummy argument) là gì?", ["Đối số thực sự xuất hiện trong lời gọi thủ tục; đối số hình thức là tên cục bộ xuất hiện trong dòng tiêu đề định nghĩa thủ tục", "Đối số thực sự là số thực; đối số hình thức là số nguyên", "Đối số thực sự chỉ dùng cho hàm; đối số hình thức chỉ dùng cho chương trình con", "Hai khái niệm hoàn toàn giống nhau"], 0, "Ví dụ: khi gọi f(period) với định nghĩa function f(period_value), period là đối số thực sự còn period_value là đối số hình thức."],
+      [7, "Yêu cầu nào sau đây là ĐÚNG đối với đối số thực sự và đối số hình thức khi gọi thủ tục theo vị trí?", ["Bắt buộc phải có tên giống hệt nhau", "Không cần trùng tên, nhưng phải khớp nhau về thứ tự vị trí, kiểu dữ liệu và các tính chất liên quan", "Thứ tự vị trí có thể hoán đổi tùy ý mà không ảnh hưởng gì", "Số lượng đối số thực sự có thể nhiều hơn số đối số hình thức"], 1, "Truyền sai thứ tự đối số là một trong những lỗi thường gặp nhất khi gọi thủ tục nhiều tham số."],
+      [7, "Thuộc tính intent(in) khai báo cho một đối số hình thức có ý nghĩa gì?", ["Thủ tục chỉ được đọc giá trị của đối số đó và trình biên dịch không cho phép gán/thay đổi nó bên trong thủ tục", "Thủ tục tự động đọc giá trị từ bàn phím", "Thủ tục bắt buộc phải gán giá trị mới cho đối số đó", "Đối số đó phải là số nguyên dương"], 0, "intent(in) bảo vệ dữ liệu đầu vào khỏi bị sửa đổi nhầm bên trong thủ tục."],
+      [7, "Thuộc tính intent(out) khai báo cho một đối số hình thức có ý nghĩa gì?", ["Thủ tục chỉ đọc đối số mà không thay đổi nó", "Thủ tục cung cấp một giá trị kết quả mới ra ngoài cho đối số đó", "Thủ tục tự động in đối số ra màn hình", "Thủ tục xóa biến đó khỏi bộ nhớ"], 1, "Ví dụ trong calculate_statistics(data, mean_value, deviation), hai biến kết quả mean_value và deviation mang thuộc tính intent(out)."],
+      [7, "Khi nào nên sử dụng thuộc tính intent(inout) cho một đối số hình thức?", ["Dùng cho mọi đối số để cho tiện", "Chỉ khi giá trị hiện có của đối số thực sự cần được đọc dùng rồi sau đó bị thay thế trực tiếp ngay trên cùng biến đó", "Chỉ dùng khi muốn đọc dữ liệu từ tệp ngoài", "Không bao giờ được dùng intent(inout)"], 1, "Vì việc sửa trực tiếp biến đầu vào kém hiển nhiên hơn tạo biến đầu ra riêng, chỉ nên dùng intent(inout) một cách có chủ đích (vd: đổi đơn vị tại chỗ)."],
+      [7, "Lợi ích chính của việc luôn khai báo thuộc tính intent cho tất cả các đối số hình thức là gì?", ["Giúp thuyết minh rõ ràng cách dùng đối số và cho phép trình biên dịch phát hiện sớm lỗi gán nhầm", "Giúp chương trình không cần lệnh call", "Giúp thủ tục tự động chạy mà không cần gọi", "Giúp bỏ qua việc khai báo kiểu dữ liệu"], 0, "Trình biên dịch sẽ báo lỗi ngay nếu bạn lỡ gán giá trị mới cho một đối số intent(in)."],
+      [7, "Khai báo đối số mảng double precision, intent(in) :: data(:) trong một thủ tục được gọi là gì?", ["Mảng kích thước cố định", "Mảng hình dạng giả định (assumed-shape array)", "Mảng hằng số", "Mảng không chiều"], 1, "Dấu : (cho 1 chiều) hoặc :,: (cho 2 chiều) cho phép thủ tục tự động nhận hình dạng từ mảng thực sự truyền vào."],
+      [7, "Ưu điểm nổi bật khi truyền mảng bằng mảng hình dạng giả định (data(:)) vào thủ tục là gì?", ["Thủ tục có thể tự xác định số phần tử bằng size(data) mà không cần truyền thêm biến kích thước như một đối số riêng biệt", "Thủ tục tự động nhân đôi kích thước mảng", "Mảng tự động được sắp xếp tăng dần", "Không cần khai báo kiểu dữ liệu của mảng"], 0, "Cách này giúp giao diện thủ tục gọn gàng và tránh lỗi bất đồng bộ giữa mảng với biến kích thước truyền riêng."],
+      [7, "Khai báo đối số chuỗi character(len=*), intent(in) :: filename trong thủ tục read_periods có ý nghĩa gì?", ["Chuỗi filename chỉ chứa đúng 1 dấu hoa thị", "Thủ tục tự động chấp nhận chuỗi ký tự đầu vào với độ dài bất kỳ từ nơi gọi", "Chuỗi filename có độ dài bằng 0", "Chuỗi filename bắt buộc dài đúng 200 ký tự"], 1, "len=* (độ dài giả định) giúp truyền trực tiếp các tên tệp dài ngắn khác nhau như 'periods.dat' mà không bị cắt cụt."],
+      [7, "Về phạm vi biến (scope), một biến được khai báo bên trong một thủ tục có đặc điểm gì?", ["Là biến cục bộ của riêng thủ tục đó; chương trình chính không truy cập trực tiếp được và thủ tục khác có thể dùng trùng tên biến đó mà không xung đột", "Mọi thủ tục khác và chương trình chính đều dùng chung vùng nhớ của biến đó", "Biến cục bộ tự động giữ lại giá trị sang chương trình khác", "Không được phép khai báo biến cục bộ trong hàm"], 0, "Tính cục bộ giúp các thủ tục độc lập với nhau và an toàn khi phát triển chương trình lớn."],
+      [7, "Cơ chế liên kết chủ (host association) trong thủ tục nội bộ là gì và lời khuyên thực hành của giáo trình ra sao?", ["Thủ tục nội bộ có thể thấy biến của chương trình chủ, nhưng dữ liệu đầu vào/đầu ra quan trọng vẫn nên truyền tường minh qua đối số", "Chương trình chính có thể truy cập trực tiếp biến cục bộ của thủ tục", "Liên kết chủ bắt buộc mọi biến phải để ở chương trình chính và không dùng đối số", "Liên kết chủ chỉ tồn tại ở thủ tục ngoài"], 0, "Truyền dữ liệu quan trọng qua đối số giúp thủ tục tự chủ, dễ hiểu và dễ chuyển sang mô-đun tái sử dụng về sau."],
+      [7, "Có cần viết câu lệnh implicit none bên trong từng hàm và chương trình con không?", ["Không cần nếu chương trình chính đã có implicit none", "Có, mỗi đơn vị chương trình và mỗi thủ tục đều nên có implicit none để duy trì mức bảo vệ chống lỗi chính tả biến", "Chỉ cần viết trong chương trình con, không cần trong hàm", "Viết implicit none trong thủ tục sẽ gây lỗi biên dịch"], 1, "Đặt implicit none trong mỗi thủ tục là quy tắc kỷ luật giúp phát hiện ngay biến chưa khai báo cục bộ."],
+      [7, "Hạn chế chính của các thủ tục ngoài (external procedures – đặt sau end program theo phong cách cũ) so với thủ tục nội bộ và thủ tục trong mô-đun là gì?", ["Không chạy được trên Windows", "Nơi gọi không tự động biết giao diện tường minh (explicit interface), làm giảm kiểm tra đối số và không tự dùng được mảng hình dạng giả định", "Không thể chứa câu lệnh if hoặc vòng lặp do", "Không thể nhận đối số kiểu double precision"], 1, "Thủ tục nội bộ và thủ tục trong mô-đun tự động cung cấp giao diện tường minh để trình biên dịch kiểm tra đối số chặt chẽ."],
+      [7, "Khi nào nên đặt các thủ tục vào trong một mô-đun (module) riêng biệt thay vì để làm thủ tục nội bộ?", ["Khi cùng các thủ tục đó cần được tái sử dụng bởi nhiều chương trình khác nhau hoặc hợp thành một nhóm chức năng liên quan", "Khi thủ tục chỉ có 1 dòng lệnh dùng một lần duy nhất", "Khi không muốn trình biên dịch kiểm tra đối số", "Khi muốn loại bỏ câu lệnh end program"], 0, "Thủ tục nội bộ chỉ thuộc về một chương trình duy nhất; mô-đun cho phép chia sẻ tái sử dụng rộng rãi."],
+      [7, "Trong một chương trình sử dụng mô-đun, câu lệnh use bắt buộc phải đặt ở vị trí nào so với implicit none?", ["Đặt ngay sau implicit none", "Đặt TRƯỚC câu lệnh implicit none", "Đặt sau câu lệnh contains", "Đặt ở cuối phần thực thi"], 1, "Theo chuẩn Fortran, các câu lệnh use phải xuất hiện đầu tiên trong phần đặc tả, trước implicit none."],
+      [7, "Mệnh đề only: trong câu lệnh use statistics_module, only: mean_of mang lại lợi ích gì?", ["Nêu rõ chính xác tên nào được nhập từ mô-đun và tránh nhập tràn lan các tên không liên quan", "Chỉ cho phép gọi hàm mean_of đúng một lần duy nhất", "Ngăn các chương trình khác sử dụng statistics_module", "Tự động biên dịch mô-đun"], 0, "Dùng only: giúp người đọc biết ngay một thủ tục hoặc hằng số đến từ mô-đun nào."],
+      [7, "Khi biên dịch một chương trình chính (test_mean.f90) có sử dụng mô-đun (statistics_module.f90) bằng gfortran, thứ tự liệt kê tệp nào là ĐÚNG?", ["Liệt kê tệp chương trình chính trước, tệp mô-đun sau", "Liệt kê tệp mô-đun TRƯỚC, tệp chương trình chính sử dụng nó SAU", "Thứ tự liệt kê hoàn toàn không ảnh hưởng", "Chỉ cần liệt kê tệp chương trình chính, gfortran tự tìm tệp mô-đun"], 1, "Trình biên dịch phải biên dịch mô-đun trước để tạo thông tin giao diện mô-đun (.mod) cho chương trình chính sử dụng."]
+    ];
+
+    const ALL_QUESTIONS = RAW_QUESTIONS.map((item, index) => ({
+      id: index + 1,
+      chapter: item[0],
+      q: item[1],
+      options: item[2],
+      answer: item[3],
+      explanation: item[4]
+    }));
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // ==================== STATE ====================
+    let state = {
+      mode: 'practice', // 'practice' | 'exam'
+      selectedChapters: [1, 2, 3, 4, 5, 6, 7],
+      shuffle: false,
+      questions: [],
+      answers: {}, // { indexInQuiz: selectedOptionIndex }
+      flags: {},   // { indexInQuiz: true }
+      navFilter: 'all', // 'all' | 'unanswered' | 'answered' | 'flagged'
+      currentIndex: 0,
+      timerInterval: null,
+      secondsLeft: 0,
+      startTime: null,
+      elapsedSeconds: 0,
+      isSubmitted: false,
+      reviewFilter: 'all',
+      lastWrongPool: []
+    };
+
+    // ==================== INIT SETUP CHECKBOXES ====================
+    function initSetupUI() {
+      const container = document.getElementById('chapter-checkboxes');
+      container.innerHTML = '';
+      for (let ch = 1; ch <= 7; ch++) {
+        const label = document.createElement('label');
+        label.className = 'flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 hover:border-indigo-300 cursor-pointer transition';
+        label.innerHTML = `
+          <input type="checkbox" class="chap-checkbox h-4 w-4 rounded text-indigo-600 focus:ring-indigo-500" value="${ch}" checked onchange="updateSelectedChaptersCount()" />
+          <span class="text-xs sm:text-sm font-medium text-slate-800 truncate flex-1">${CHAPTER_NAMES[ch]}</span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">30 câu</span>
+        `;
+        container.appendChild(label);
+      }
+      updateSelectedChaptersCount();
+    }
+
+    function toggleAllChapters(checked) {
+      document.querySelectorAll('.chap-checkbox').forEach(cb => { cb.checked = checked; });
+      updateSelectedChaptersCount();
+    }
+
+    function updateSelectedChaptersCount() {
+      const checked = Array.from(document.querySelectorAll('.chap-checkbox:checked')).map(cb => Number(cb.value));
+      state.selectedChapters = checked;
+      document.getElementById('setup-selected-total').textContent = checked.length * 30;
+      const errEl = document.getElementById('scope-error');
+      if (checked.length > 0) errEl.classList.add('hidden');
+    }
+
+    // ==================== UI HELPERS ====================
+    function updateModeCards() {
+      const mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+      const pCard = document.getElementById('card-mode-practice');
+      const eCard = document.getElementById('card-mode-exam');
+      if (mode === 'practice') {
+        pCard.classList.add('border-indigo-600', 'bg-indigo-50/50');
+        pCard.classList.remove('border-slate-200', 'bg-white');
+        eCard.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+        eCard.classList.add('border-slate-200', 'bg-white');
+      } else {
+        eCard.classList.add('border-indigo-600', 'bg-indigo-50/50');
+        eCard.classList.remove('border-slate-200', 'bg-white');
+        pCard.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+        pCard.classList.add('border-slate-200', 'bg-white');
+      }
+    }
+
+    function showScreen(screenId) {
+      ['screen-setup', 'screen-quiz', 'screen-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const btnHome = document.getElementById('btn-home');
+      if (screenId === 'screen-setup') {
+        btnHome.classList.add('hidden');
+      } else {
+        btnHome.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // ==================== MODAL ====================
+    function openModal(title, message, onConfirm, confirmText = 'Đồng ý') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm');
+      confirmBtn.textContent = confirmText;
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // ==================== START QUIZ ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(qObj, shouldShuffleOptions) {
+      if (!shouldShuffleOptions) {
+        return { ...qObj, options: [...qObj.options] };
+      }
+      const indexed = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.answer }));
+      const shuffled = shuffleArray(indexed);
+      return {
+        ...qObj,
+        options: shuffled.map(x => x.text),
+        answer: shuffled.findIndex(x => x.isCorrect)
+      };
+    }
+
+    function startQuiz(customPool = null) {
+      state.mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+      state.shuffle = document.getElementById('toggle-shuffle').checked;
+      const countChoice = document.getElementById('select-count').value;
+
+      let pool;
+      if (customPool) {
+        pool = [...customPool];
+      } else {
+        if (state.selectedChapters.length === 0) {
+          document.getElementById('scope-error').classList.remove('hidden');
+          return;
+        }
+        pool = ALL_QUESTIONS.filter(q => state.selectedChapters.includes(q.chapter));
+
+        if (countChoice !== 'all') {
+          const limit = Number(countChoice);
+          pool = shuffleArray(pool).slice(0, Math.min(limit, pool.length));
+        } else if (state.shuffle) {
+          pool = shuffleArray(pool);
+        }
+      }
+
+      if (customPool && state.shuffle) {
+        pool = shuffleArray(pool);
+      }
+
+      state.questions = pool.map(q => prepareQuestion(q, state.shuffle));
+      state.answers = {};
+      state.flags = {};
+      state.navFilter = 'all';
+      state.currentIndex = 0;
+      state.isSubmitted = false;
+      state.startTime = Date.now();
+      state.elapsedSeconds = 0;
+
+      // Stop any existing timer
+      if (state.timerInterval) clearInterval(state.timerInterval);
+
+      // Configure top bar
+      const badgeMode = document.getElementById('badge-mode');
+      const timerBox = document.getElementById('timer-box');
+      const btnSubmit = document.getElementById('btn-submit-quiz');
+
+      if (state.mode === 'exam') {
+        badgeMode.textContent = 'Thi thử (1 phút/câu)';
+        badgeMode.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        state.secondsLeft = state.questions.length * 60;
+        document.getElementById('timer-display').textContent = formatTime(state.secondsLeft);
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        btnSubmit.textContent = 'Nộp bài';
+        startTimer();
+      } else {
+        badgeMode.textContent = 'Ôn tập (Giải thích ngay)';
+        badgeMode.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700';
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+        btnSubmit.textContent = 'Xem tổng kết';
+      }
+
+      document.getElementById('desktop-total-count').textContent = state.questions.length;
+      document.getElementById('mobile-total-count').textContent = state.questions.length;
+
+      showScreen('screen-quiz');
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function startTimer() {
+      const timerBox = document.getElementById('timer-box');
+      const timerDisplay = document.getElementById('timer-display');
+      timerBox.classList.remove('bg-rose-50', 'border-rose-300', 'text-rose-700');
+      timerBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+
+      state.timerInterval = setInterval(() => {
+        state.secondsLeft--;
+        if (state.secondsLeft <= 60) {
+          timerBox.classList.remove('bg-amber-50', 'border-amber-200', 'text-amber-800');
+          timerBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-700');
+        }
+        if (state.secondsLeft <= 0) {
+          clearInterval(state.timerInterval);
+          timerDisplay.textContent = '00:00';
+          submitQuiz();
+        } else {
+          timerDisplay.textContent = formatTime(state.secondsLeft);
+        }
+      }, 1000);
+    }
+
+    // ==================== RENDER QUESTION ====================
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const qObj = state.questions[idx];
+      const total = state.questions.length;
+      const userChoice = state.answers[idx];
+      const isAnswered = userChoice !== undefined;
+      const isFlagged = Boolean(state.flags[idx]);
+
+      // Top info
+      document.getElementById('badge-chapter').textContent = `Chương ${qObj.chapter}`;
+      document.getElementById('text-progress').textContent = `Câu ${idx + 1} / ${total}`;
+      document.getElementById('q-chapter-full').textContent = CHAPTER_NAMES[qObj.chapter];
+      document.getElementById('q-original-num').textContent = `Câu gốc #${qObj.id}`;
+      document.getElementById('q-text').textContent = `Câu ${idx + 1}. ${qObj.q}`;
+
+      // Flag button state
+      const flagBtn = document.getElementById('btn-flag');
+      const flagTxt = document.getElementById('btn-flag-text');
+      if (isFlagged) {
+        flagBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold transition border-amber-400 bg-amber-100 text-amber-800';
+        flagTxt.textContent = 'Đã gắn cờ';
+      } else {
+        flagBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700';
+        flagTxt.textContent = 'Gắn cờ';
+      }
+
+      // Progress bar (based on answered count)
+      const answeredCount = Object.keys(state.answers).length;
+      const pct = Math.round((answeredCount / total) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('desktop-answered-count').textContent = answeredCount;
+      document.getElementById('mobile-answered-count').textContent = answeredCount;
+
+      // Options
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      qObj.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let baseClasses = 'w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group ';
+        let badgeClasses = 'w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 transition-colors ';
+
+        if (state.mode === 'practice' && isAnswered) {
+          // Reveal correct/wrong immediately
+          if (optIdx === qObj.answer) {
+            baseClasses += 'border-emerald-500 bg-emerald-50 text-emerald-950';
+            badgeClasses += 'bg-emerald-600 text-white';
+          } else if (optIdx === userChoice) {
+            baseClasses += 'border-rose-500 bg-rose-50 text-rose-950';
+            badgeClasses += 'bg-rose-600 text-white';
+          } else {
+            baseClasses += 'border-slate-200 bg-slate-50/50 text-slate-500 opacity-75';
+            badgeClasses += 'bg-slate-200 text-slate-600';
+          }
+        } else if (state.mode === 'exam' && optIdx === userChoice) {
+          baseClasses += 'border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-xs';
+          badgeClasses += 'bg-indigo-600 text-white';
+        } else {
+          baseClasses += 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
+          badgeClasses += 'bg-slate-100 text-slate-700 group-hover:bg-indigo-100 group-hover:text-indigo-700';
+        }
+
+        btn.className = baseClasses;
+        btn.onclick = () => selectOption(optIdx);
+
+        btn.innerHTML = `
+          <span class="${badgeClasses}">${LETTERS[optIdx]}</span>
+          <span class="text-sm sm:text-base leading-relaxed font-medium flex-1">${escapeHtml(optText)}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // Explanation box (Practice mode only)
+      const expBox = document.getElementById('explanation-box');
+      if (state.mode === 'practice' && isAnswered) {
+        document.getElementById('explanation-text').textContent = qObj.explanation;
+        expBox.classList.remove('hidden');
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === total - 1;
+    }
+
+    function selectOption(optIdx) {
+      const idx = state.currentIndex;
+      // In practice mode, allow changing? Better: lock once answered or allow?
+      // Locking once answered prevents gaming the practice score, but users might misclick.
+      // Let's lock in practice mode only if already answered, OR let them see immediately.
+      // Standard practice UX: lock once answered so stats stay accurate.
+      if (state.mode === 'practice' && state.answers[idx] !== undefined) {
+        return;
+      }
+      state.answers[idx] = optIdx;
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+        renderNavigator();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+        renderNavigator();
+      }
+    }
+
+    function goToQuestion(idx) {
+      state.currentIndex = idx;
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function toggleFlagCurrent() {
+      const idx = state.currentIndex;
+      if (state.flags[idx]) {
+        delete state.flags[idx];
+      } else {
+        state.flags[idx] = true;
+      }
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function setNavFilter(filter) {
+      state.navFilter = filter;
+      renderNavigator();
+    }
+
+    // ==================== NAVIGATOR ====================
+    function renderNavigator() {
+      const desktopGrid = document.getElementById('desktop-nav-grid');
+      const mobileGrid = document.getElementById('mobile-nav-grid');
+      const desktopFilters = document.getElementById('desktop-nav-filters');
+      const mobileFilters = document.getElementById('mobile-nav-filters');
+
+      const total = state.questions.length;
+      const answeredCount = Object.keys(state.answers).length;
+      const unansweredCount = total - answeredCount;
+      const flaggedCount = Object.keys(state.flags).length;
+
+      const filterDefs = [
+        { key: 'all', label: `Tất cả (${total})` },
+        { key: 'unanswered', label: `Chưa làm (${unansweredCount})` },
+        { key: 'answered', label: `Đã làm (${answeredCount})` },
+        { key: 'flagged', label: `Cờ (${flaggedCount})` }
+      ];
+
+      const filterHtml = filterDefs.map(f => {
+        const active = state.navFilter === f.key;
+        const cls = active
+          ? 'px-2 py-1 rounded-lg font-bold bg-indigo-600 text-white transition'
+          : 'px-2 py-1 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        return `<button type="button" onclick="setNavFilter('${f.key}')" class="${cls}">${f.label}</button>`;
+      }).join('');
+
+      desktopFilters.innerHTML = filterHtml;
+      mobileFilters.innerHTML = filterHtml;
+
+      desktopGrid.innerHTML = '';
+      mobileGrid.innerHTML = '';
+
+      state.questions.forEach((qObj, idx) => {
+        const userChoice = state.answers[idx];
+        const isFlagged = Boolean(state.flags[idx]);
+        const isCurrent = idx === state.currentIndex;
+
+        if (state.navFilter === 'unanswered' && userChoice !== undefined) return;
+        if (state.navFilter === 'answered' && userChoice === undefined) return;
+        if (state.navFilter === 'flagged' && !isFlagged) return;
+
+        let cls = 'relative h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+
+        if (userChoice === undefined) {
+          cls += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 ';
+        } else if (state.mode === 'practice') {
+          if (userChoice === qObj.answer) {
+            cls += 'bg-emerald-500 text-white border-emerald-600 ';
+          } else {
+            cls += 'bg-rose-500 text-white border-rose-600 ';
+          }
+        } else {
+          cls += 'bg-indigo-600 text-white border-indigo-700 ';
+        }
+
+        if (isCurrent) {
+          cls += 'ring-2 ring-indigo-500 ring-offset-1 ';
+        }
+
+        const flagDot = isFlagged
+          ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>'
+          : '';
+
+        const btnD = document.createElement('button');
+        btnD.type = 'button';
+        btnD.className = cls;
+        btnD.innerHTML = `${idx + 1}${flagDot}`;
+        btnD.onclick = () => goToQuestion(idx);
+        desktopGrid.appendChild(btnD);
+
+        const btnM = document.createElement('button');
+        btnM.type = 'button';
+        btnM.className = cls;
+        btnM.innerHTML = `${idx + 1}${flagDot}`;
+        btnM.onclick = () => {
+          goToQuestion(idx);
+          toggleMobileNav(false);
+        };
+        mobileGrid.appendChild(btnM);
+      });
+    }
+
+    function toggleMobileNav(forceState) {
+      const panel = document.getElementById('mobile-nav-panel');
+      const chevron = document.getElementById('mobile-nav-chevron');
+      const shouldShow = forceState !== undefined ? forceState : panel.classList.contains('hidden');
+      if (shouldShow) {
+        panel.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        panel.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // ==================== SUBMIT & RESULTS ====================
+    function requestSubmitQuiz() {
+      const answeredCount = Object.keys(state.answers).length;
+      const total = state.questions.length;
+      const unanswered = total - answeredCount;
+
+      if (unanswered > 0) {
+        openModal(
+          state.mode === 'exam' ? 'Xác nhận nộp bài?' : 'Xem tổng kết bài ôn tập?',
+          `Bạn còn ${unanswered} câu chưa trả lời (${answeredCount}/${total} câu đã làm). Bạn có chắc chắn muốn kết thúc và chấm điểm ngay bây giờ không?`,
+          submitQuiz,
+          state.mode === 'exam' ? 'Nộp bài ngay' : 'Xem tổng kết'
+        );
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.isSubmitted = true;
+      state.elapsedSeconds = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
+
+      const total = state.questions.length;
+      let correctCount = 0;
+      state.lastWrongPool = [];
+
+      // Chapter stats
+      const chapMap = {};
+      state.questions.forEach((qObj, idx) => {
+        if (!chapMap[qObj.chapter]) {
+          chapMap[qObj.chapter] = { total: 0, correct: 0 };
+        }
+        chapMap[qObj.chapter].total++;
+        if (state.answers[idx] === qObj.answer) {
+          correctCount++;
+          chapMap[qObj.chapter].correct++;
+        } else {
+          const orig = ALL_QUESTIONS.find(x => x.id === qObj.id);
+          if (orig) state.lastWrongPool.push(orig);
+        }
+      });
+
+      const wrongCount = total - correctCount;
+      const score10 = ((correctCount / total) * 10).toFixed(2);
+
+      // Show/hide retry wrong button
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (state.lastWrongPool.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `Làm lại ${state.lastWrongPool.length} câu sai`;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      // Update result UI
+      const chapLabel = state.selectedChapters.length === 7
+        ? 'Tất cả 7 chương'
+        : `Chương ${state.selectedChapters.join(', ')}`;
+      document.getElementById('result-subtitle').textContent =
+        `${state.mode === 'exam' ? 'Chế độ Thi thử' : 'Chế độ Ôn tập'} • ${chapLabel} (${total} câu)`;
+      document.getElementById('res-score-10').textContent = score10;
+      document.getElementById('res-correct').textContent = `${correctCount} / ${total}`;
+      document.getElementById('res-wrong').textContent = wrongCount;
+      document.getElementById('res-time').textContent = formatTime(state.elapsedSeconds);
+
+      // Render chapter breakdown
+      const chapStatsEl = document.getElementById('chapter-stats');
+      chapStatsEl.innerHTML = '';
+      Object.keys(chapMap).sort((a, b) => Number(a) - Number(b)).forEach(ch => {
+        const { total: cTotal, correct: cCorrect } = chapMap[ch];
+        const cPct = Math.round((cCorrect / cTotal) * 100);
+        const barColor = cPct >= 80 ? 'bg-emerald-500' : cPct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/70';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-800 mb-1.5 gap-2">
+            <span class="truncate">${CHAPTER_NAMES[ch]}</span>
+            <span class="shrink-0 font-bold ${cPct >= 80 ? 'text-emerald-700' : cPct >= 50 ? 'text-amber-700' : 'text-rose-700'}">${cCorrect}/${cTotal} (${cPct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="${barColor} h-2 rounded-full" style="width: ${cPct}%"></div>
+          </div>
+        `;
+        chapStatsEl.appendChild(card);
+      });
+
+      // Filter counts
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-correct').textContent = correctCount;
+      document.getElementById('count-wrong').textContent = wrongCount;
+
+      state.reviewFilter = 'all';
+      setReviewFilter('all');
+      showScreen('screen-result');
+    }
+
+    function setReviewFilter(filter) {
+      state.reviewFilter = filter;
+      ['all', 'wrong', 'correct'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const listEl = document.getElementById('review-list');
+      listEl.innerHTML = '';
+
+      let shownCount = 0;
+      state.questions.forEach((qObj, idx) => {
+        const userChoice = state.answers[idx];
+        const isCorrect = userChoice === qObj.answer;
+
+        if (state.reviewFilter === 'correct' && !isCorrect) return;
+        if (state.reviewFilter === 'wrong' && isCorrect) return;
+        shownCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-rose-200 bg-rose-50/20'}`;
+
+        const statusBadge = isCorrect
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Đúng</span>`
+          : userChoice === undefined
+            ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Chưa trả lời</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Sai</span>`;
+
+        let optionsHtml = '';
+        qObj.options.forEach((optText, optIdx) => {
+          let rowCls = 'p-3 rounded-xl border text-sm flex items-start gap-2.5 ';
+          let badgeCls = 'w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ';
+          if (optIdx === qObj.answer) {
+            rowCls += 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold';
+            badgeCls += 'bg-emerald-600 text-white';
+          } else if (optIdx === userChoice) {
+            rowCls += 'border-rose-400 bg-rose-50 text-rose-950 font-semibold';
+            badgeCls += 'bg-rose-600 text-white';
+          } else {
+            rowCls += 'border-slate-200 bg-white text-slate-600';
+            badgeCls += 'bg-slate-100 text-slate-600';
+          }
+          optionsHtml += `
+            <div class="${rowCls}">
+              <span class="${badgeCls}">${LETTERS[optIdx]}</span>
+              <span class="flex-1 leading-relaxed">${escapeHtml(optText)}</span>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-semibold text-indigo-600">${CHAPTER_NAMES[qObj.chapter]} • Câu gốc #${qObj.id}</span>
+            ${statusBadge}
+          </div>
+          <h4 class="text-sm sm:text-base font-bold text-slate-900 mb-3.5 leading-relaxed">
+            Câu ${idx + 1}. ${escapeHtml(qObj.q)}
+          </h4>
+          <div class="space-y-2 mb-4">${optionsHtml}</div>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-blue-900">Giải thích:</strong> ${escapeHtml(qObj.explanation)}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 text-slate-500 text-sm">
+            Không có câu hỏi nào thuộc bộ lọc này.
+          </div>
+        `;
+      }
+    }
+
+    function confirmReturnSetup() {
+      if (!state.isSubmitted && !document.getElementById('screen-quiz').classList.contains('hidden')) {
+        openModal(
+          'Quay lại màn hình thiết lập?',
+          'Tiến trình bài làm hiện tại sẽ không được lưu. Bạn có chắc muốn quay lại không?',
+          returnToSetup,
+          'Quay lại'
+        );
+      } else {
+        returnToSetup();
+      }
+    }
+
+    function returnToSetup() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      showScreen('screen-setup');
+    }
+
+    function retryWrongQuestions() {
+      if (state.lastWrongPool.length > 0) {
+        startQuiz(state.lastWrongPool);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ==================== KEYBOARD SHORTCUTS ====================
+    document.addEventListener('keydown', (e) => {
+      // Only active on quiz screen and when modal is closed
+      if (document.getElementById('screen-quiz').classList.contains('hidden')) return;
+      if (!document.getElementById('custom-modal').classList.contains('hidden')) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 'arrowleft') {
+        e.preventDefault();
+        prevQuestion();
+      } else if (key === 'arrowright') {
+        e.preventDefault();
+        nextQuestion();
+      } else if (key === 'f') {
+        e.preventDefault();
+        toggleFlagCurrent();
+      } else if (['1', 'a'].includes(key)) {
+        selectOption(0);
+      } else if (['2', 'b'].includes(key)) {
+        selectOption(1);
+      } else if (['3', 'c'].includes(key)) {
+        selectOption(2);
+      } else if (['4', 'd'].includes(key)) {
+        selectOption(3);
+      }
+    });
+
+    // Initialize setup UI on load
+    initSetupUI();
+  </script>
+</body>
+</html>
